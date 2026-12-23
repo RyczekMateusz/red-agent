@@ -4,10 +4,16 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { envSchema } from './config/env.schema.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
+import { join } from 'node:path';
+import { ServeStaticModule } from '@nestjs/serve-static';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
+    ServeStaticModule.forRoot({
+      rootPath: join(import.meta.dirname, '..', '..', 'web', 'dist'),
+      exclude: ['/api/{*splat}'],
+    }),
     HealthModule,
     PrismaModule,
   ],
