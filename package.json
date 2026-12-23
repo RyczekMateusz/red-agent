@@ -4,14 +4,17 @@
   "description": "",
   "scripts": {
     "types": "npm run openapi -w api && openapi-typescript api/openapi.json -o web/src/lib/api-schema.d.ts --root-types --root-types-no-schema-prefix",
-    "dev": "concurrently -k -n api,web 'npm:start:dev -w api' 'npm:dev -w web'"
+    "dev": "concurrently -k -n api,web 'npm:start:dev -w api' 'npm:dev -w web'",
+    "lint": "npm run lint --workspaces",
+    "build": "npm run build --workspaces",
+    "test": "npm run test:all -w api && npm run test -w web --if-present"
   },
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "private": true,
   "engines": {
-    "node": ">=26.15.1"
+    "node": ">=26"
   },
   "workspaces": [
     "web",
