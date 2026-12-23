@@ -1,0 +1,17 @@
+{
+  "name": "red-agent",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {},
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true,
+  "engines": {
+    "node": ">=26.15.1"
+  },
+  "workspaces": [
+    "web",
+    "api"
+  ]
+}
