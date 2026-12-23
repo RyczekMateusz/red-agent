@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "types": "npm run openapi -w api && openapi-typescript api/openapi.json -o web/src/lib/api-schema.d.ts --root-types --root-types-no-schema-prefix"
+    "types": "npm run openapi -w api && openapi-typescript api/openapi.json -o web/src/lib/api-schema.d.ts --root-types --root-types-no-schema-prefix",
+    "dev": "concurrently -k -n api,web 'npm:start:dev -w api' 'npm:dev -w web'"
   },
   "author": "",
   "license": "ISC",
@@ -17,6 +18,7 @@
     "api"
   ],
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "openapi-typescript": "^7.13.0"
   }
 }
