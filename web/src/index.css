@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+@import '@fontsource/big-shoulders-display/800';
+@import '@fontsource/big-shoulders-display/900';
+@import '@fontsource/ibm-plex-sans/400';
+@import '@fontsource/ibm-plex-sans/500';
+@import '@fontsource/ibm-plex-sans/600';
+@import './theme.css';
+
+@layer base {
+  body {
+    @apply bg-surface-body text-primary font-sans;
+  }
+}
