@@ -8,3 +8,4 @@ uploads/
 backups/
 *.tsbuildinfo
 .DS_Store
+api/openapi.json
