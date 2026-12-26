@@ -4,36 +4,40 @@
 
 A web app for running Cyberpunk RED tabletop sessions. Each player's phone acts as their Agent, the device their character carries in the game. The Game Master (GM) runs the session from a panel on a laptop.
 
-Everything is hosted on the GM's laptop over the local Wi-Fi network. Players don't create accounts: they open a link and pick their character. The app's interface is in Polish.
+Players don't create accounts, they just pick their character. Changes show up live on both sides. The app's interface is in Polish.
 
-## Project status
+## Features
 
-The project is at an early stage: the foundation works, and the gameplay features are still to come.
+### Player's phone
 
-**Working now:**
+- **Character:** HP, armor, cash and the current penalty for injuries. Players enter the damage they take, and the app works out the new HP and penalty.
+- **Backpack:** every item has a photo, stats, a description and what it does. Ammo is tracked separately for each weapon.
+- **Messages:** a contact list and separate conversations with NPCs, including images.
+- **Market:** when the GM opens a market, players browse the stock, fill a cart and buy without waiting for approval.
 
-- a NestJS server connected to PostgreSQL, with a `GET /api/health` endpoint that checks both
-- a React page that shows the server status
-- API response types generated from the backend and used in the frontend
-- an e2e test on a separate database, CI in GitHub Actions and a Docker image
+### GM panel
 
-**Planned, in this order:**
+- **Party:** a view of all characters that stays on screen, with HP and cash the GM can change.
+- **Market builder:** the GM types a few keywords, such as "armory", and picks a market size. An AI model selects matching items from the database, and the GM reviews and edits the stock before opening the market. During the session the GM sees who bought what and can undo a purchase.
+- **Items:** a searchable database with tags, photos and stats.
+- **NPCs:** notes that players can see, secret notes for the GM only, and replies to players written as the NPC.
+- **Combat:** initiative, rounds and turns, with damage reduced by armor and armor that wears down when it is pierced.
 
-1. Character sheet: HP, armor, cash and backpack.
-2. Live updates between the phones and the GM panel (Socket.IO).
-3. Item database and a market with a cart. An AI model will help the GM put together the market's stock, with a tag-based random draw as the fallback.
-4. NPCs, contacts and messages with images.
-5. Combat: initiative, turns and damage.
+### Under the hood
+
+- **Purchases are all or nothing.** Cash, stock and the player's items change in one database transaction, so two players can't buy the same last item.
+- **The AI model only suggests.** It returns item IDs, the server checks them and takes prices from the database. If the model doesn't respond, items are drawn by tags instead.
+- **Secrets stay on the server.** Secret NPC notes and enemy HP are never sent to players.
 
 ## Tech stack
 
-| Area     | Tools                                                      |
-| -------- | ---------------------------------------------------------- |
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query |
-| Backend  | NestJS 12, TypeScript, Zod                                 |
-| Database | PostgreSQL 18, Prisma 7                                    |
-| Testing  | Vitest, Supertest                                          |
-| Tooling  | npm workspaces, Docker, GitHub Actions, Oxlint, Prettier   |
+| Area     | Tools                                                                       |
+| -------- | --------------------------------------------------------------------------- |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query, TanStack Router |
+| Backend  | NestJS 12, TypeScript, Zod, Socket.IO, Claude API (Claude Haiku)            |
+| Database | PostgreSQL 18, Prisma 7                                                     |
+| Testing  | Vitest, Supertest                                                           |
+| Tooling  | npm workspaces, Docker, GitHub Actions, Oxlint, Prettier                    |
 
 ## Getting started
 
@@ -71,7 +75,7 @@ You need Node.js 26 and a running Docker with Docker Compose.
    npm run dev
    ```
 
-Open <http://localhost:5173>. The text "Serwer ok" means that the frontend, server and database are connected. The API is available at <http://localhost:3000/api>.
+Open <http://localhost:5173>. To check that the server and the database are connected, open <http://localhost:3000/api/health>.
 
 To stop the database, run `docker compose stop` in the `api` directory. The data stays in a Docker volume.
 
