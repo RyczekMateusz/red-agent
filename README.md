@@ -2,44 +2,44 @@
 
 [![CI](https://github.com/RyczekMateusz/red-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/RyczekMateusz/red-agent/actions/workflows/ci.yml)
 
-Aplikacja webowa do prowadzenia sesji RPG w systemie Cyberpunk RED. Telefon gracza udaje Agenta, czyli urządzenie, które jego postać nosi w grze. Mistrz Gry (MG) prowadzi sesję z panelu na laptopie.
+A web app for running Cyberpunk RED tabletop sessions. Each player's phone acts as their Agent, the device their character carries in the game. The Game Master (GM) runs the session from a panel on a laptop.
 
-Całość działa na laptopie MG w lokalnej sieci Wi-Fi. Gracze nie zakładają kont, tylko otwierają link i wybierają swoją postać.
+Everything is hosted on the GM's laptop over the local Wi-Fi network. Players don't create accounts: they open a link and pick their character. The app's interface is in Polish.
 
-## Stan projektu
+## Project status
 
-Projekt jest na wczesnym etapie: działa szkielet, a funkcje do gry dopiero powstają.
+The project is at an early stage: the foundation works, and the gameplay features are still to come.
 
-**Działa:**
+**Working now:**
 
-- serwer NestJS połączony z bazą PostgreSQL i endpoint `GET /api/health`, który sprawdza oba
-- strona w React, która pokazuje stan serwera
-- typy odpowiedzi API generowane z backendu i używane na froncie
-- test e2e na osobnej bazie, CI w GitHub Actions i obraz Dockera
+- a NestJS server connected to PostgreSQL, with a `GET /api/health` endpoint that checks both
+- a React page that shows the server status
+- API response types generated from the backend and used in the frontend
+- an e2e test on a separate database, CI in GitHub Actions and a Docker image
 
-**W planach, w tej kolejności:**
+**Planned, in this order:**
 
-1. Karta postaci: HP, pancerz, gotówka i plecak.
-2. Zmiany na żywo między telefonami a panelem MG (Socket.IO).
-3. Baza przedmiotów i targ z koszykiem. Ofertę targu pomoże ułożyć model AI, a bez niego zadziała losowanie po tagach.
-4. NPC, kontakty i wiadomości ze zdjęciami.
-5. Walka: inicjatywa, tury i obrażenia.
+1. Character sheet: HP, armor, cash and backpack.
+2. Live updates between the phones and the GM panel (Socket.IO).
+3. Item database and a market with a cart. An AI model will help the GM put together the market's stock, with a tag-based random draw as the fallback.
+4. NPCs, contacts and messages with images.
+5. Combat: initiative, turns and damage.
 
-## Technologie
+## Tech stack
 
-| Część     | Użyte narzędzia                                            |
-| --------- | ---------------------------------------------------------- |
-| Front     | React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query |
-| Backend   | NestJS 12, TypeScript, Zod                                 |
-| Baza      | PostgreSQL 18, Prisma 7                                    |
-| Testy     | Vitest, Supertest                                          |
-| Narzędzia | npm workspaces, Docker, GitHub Actions, Oxlint, Prettier   |
+| Area     | Tools                                                      |
+| -------- | ---------------------------------------------------------- |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query |
+| Backend  | NestJS 12, TypeScript, Zod                                 |
+| Database | PostgreSQL 18, Prisma 7                                    |
+| Testing  | Vitest, Supertest                                          |
+| Tooling  | npm workspaces, Docker, GitHub Actions, Oxlint, Prettier   |
 
-## Uruchomienie
+## Getting started
 
-Potrzebujesz Node.js 26 i uruchomionego Dockera z Docker Compose.
+You need Node.js 26 and a running Docker with Docker Compose.
 
-1. Pobierz repozytorium i zainstaluj paczki:
+1. Clone the repository and install the dependencies:
 
    ```bash
    git clone https://github.com/RyczekMateusz/red-agent.git
@@ -47,15 +47,15 @@ Potrzebujesz Node.js 26 i uruchomionego Dockera z Docker Compose.
    npm ci
    ```
 
-2. Utwórz plik z konfiguracją, a potem zamień w nim `HASLO_DO_BAZY` na własne hasło, w obu miejscach to samo:
+2. Create the configuration file, then replace `HASLO_DO_BAZY` (the database password placeholder) with your own password. Use the same one in both places:
 
    ```bash
    cp api/.env.example api/.env
    ```
 
-   Użyj w haśle samych liter i cyfr, bo jest ono częścią adresu w `DATABASE_URL`.
+   Use only letters and digits, because the password is part of the `DATABASE_URL` address.
 
-3. Uruchom bazę, wygeneruj klienta Prisma i wykonaj migracje:
+3. Start the database, generate the Prisma client and run the migrations:
 
    ```bash
    cd api
@@ -65,75 +65,75 @@ Potrzebujesz Node.js 26 i uruchomionego Dockera z Docker Compose.
    cd ..
    ```
 
-4. Uruchom serwer i front:
+4. Start the server and the frontend:
 
    ```bash
    npm run dev
    ```
 
-Otwórz <http://localhost:5173>. Napis „Serwer ok” oznacza, że front, serwer i baza są połączone. API działa pod adresem <http://localhost:3000/api>.
+Open <http://localhost:5173>. The text "Serwer ok" means that the frontend, server and database are connected. The API is available at <http://localhost:3000/api>.
 
-Bazę zatrzymasz poleceniem `docker compose stop` w katalogu `api`. Dane zostają w wolumenie Dockera.
+To stop the database, run `docker compose stop` in the `api` directory. The data stays in a Docker volume.
 
-### Wersja zbudowana
+### Production build
 
-NestJS serwuje wtedy także front, więc wszystko działa na jednym porcie, <http://localhost:3000>:
+In the production build, NestJS also serves the frontend, so everything runs on one port, <http://localhost:3000>:
 
 ```bash
 npm run build
 npm run start:prod -w api
 ```
 
-## Testy
+## Tests
 
-Testy e2e używają osobnej bazy `red_test`. Przygotuj ją raz, przy uruchomionym kontenerze:
+The e2e tests use a separate database, `red_test`. Set it up once, while the container is running:
 
 ```bash
-cp api/.env.test.example api/.env.test   # wpisz to samo hasło co w api/.env
+cp api/.env.test.example api/.env.test   # set the same password as in api/.env
 cd api
 docker compose exec db createdb -U red red_test
 npm run db:test:migrate
 cd ..
 ```
 
-Potem wystarczy:
+After that, run:
 
 ```bash
 npm test
 ```
 
-## Najważniejsze polecenia
+## Main commands
 
-Wszystkie uruchamiasz w głównym katalogu.
+Run all of them from the root directory.
 
-| Polecenie       | Co robi                                                     |
-| --------------- | ----------------------------------------------------------- |
-| `npm run dev`   | Uruchamia serwer i front z odświeżaniem po zmianach         |
-| `npm run build` | Buduje front i serwer                                       |
-| `npm run lint`  | Sprawdza kod Oxlintem                                       |
-| `npm test`      | Uruchamia testy jednostkowe i e2e serwera                   |
-| `npm run types` | Generuje typy API dla frontu; uruchom po zmianie odpowiedzi |
+| Command         | What it does                                                               |
+| --------------- | -------------------------------------------------------------------------- |
+| `npm run dev`   | Starts the server and the frontend, and reloads them on changes            |
+| `npm run build` | Builds the frontend and the server                                         |
+| `npm run lint`  | Checks the code with Oxlint                                                |
+| `npm test`      | Runs the server's unit and e2e tests                                       |
+| `npm run types` | Generates the API types for the frontend; run it after changing a response |
 
-## Struktura
+## Project structure
 
 ```text
-api/                  serwer NestJS
-  prisma/             schemat bazy i migracje
-  src/                moduły aplikacji
-  test/               testy e2e
-  compose.yaml        PostgreSQL do pracy lokalnej
-web/                  front w React
-  src/components/     komponenty
-  src/lib/            klient API i wygenerowane typy
-  src/theme.css       tokeny z projektu graficznego
+api/                  NestJS server
+  prisma/             database schema and migrations
+  src/                application modules
+  test/               e2e tests
+  compose.yaml        PostgreSQL for local development
+web/                  React frontend
+  src/components/     components
+  src/lib/            API client and generated types
+  src/theme.css       design tokens
 .github/workflows/    CI
-Dockerfile            obraz z serwerem i zbudowanym frontem
+Dockerfile            image with the server and the built frontend
 ```
 
-## Jak typy trafiają z backendu na front
+## How types get from the backend to the frontend
 
-Kształt odpowiedzi jest opisany raz, schematem Zod w `api`. Z niego powstaje dokument OpenAPI, a z dokumentu plik `web/src/lib/api-schema.d.ts`. CI generuje ten plik od nowa i kończy się błędem, jeśli różni się od wersji w repozytorium. Dzięki temu front nie może po cichu rozjechać się z API.
+Each response shape is described once, as a Zod schema in `api`. An OpenAPI document is generated from it, and the document is turned into `web/src/lib/api-schema.d.ts`. CI regenerates this file and fails if it differs from the committed version, so the frontend's types can't silently drift from the API.
 
-## Informacja o prawach
+## Legal notice
 
-To prywatny, nieoficjalny projekt fanowski, niezwiązany z R. Talsorian Games ani CD PROJEKT RED. Repozytorium nie zawiera tekstów, tabel ani ilustracji z podręczników.
+This is a private, unofficial fan project, not affiliated with R. Talsorian Games or CD PROJEKT RED. The repository contains no text, tables or artwork from the rulebooks.
