@@ -1,4 +1,7 @@
-FROM node:26-slim AS build
+FROM node:26-slim AS base
+RUN apt-get update && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+
+FROM base AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY web/package.json web/
@@ -9,7 +12,7 @@ RUN cd api && npx prisma generate
 RUN npm run build
 RUN npm prune --omit=dev
 
-FROM node:26-slim
+FROM base
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/package.json ./
@@ -17,6 +20,8 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/web/dist ./web/dist
 COPY --from=build /app/api/package.json ./api/
 COPY --from=build /app/api/dist ./api/dist
+COPY --from=build /app/api/prisma7.config.ts ./api/
+COPY --from=build /app/api/prisma ./api/prisma
 RUN mkdir -p api/uploads && chown node:node api/uploads
 USER node
 WORKDIR /app/api
