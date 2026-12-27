@@ -29,6 +29,7 @@ export interface components {
             status: "ok";
             /** @enum {string} */
             database: "ok";
+            version: string;
         };
     };
     responses: never;
