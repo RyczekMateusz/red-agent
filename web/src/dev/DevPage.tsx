@@ -5,6 +5,8 @@ import {
   type ButtonVariant,
 } from '../components/Button';
 import { Tab, type TabVariant } from '../components/Tab';
+import { AppHeader } from '../components/AppHeader';
+import { Input, type InputProps } from '../components/Input';
 
 const buttonVariants: ButtonVariant[] = [
   'primary',
@@ -18,6 +20,7 @@ const buttonVariants: ButtonVariant[] = [
 const textSizes: ButtonSize[] = ['xs', 'sm', 'md', 'lg', 'key'];
 const iconSizes: ButtonSize[] = ['icon-sm', 'icon'];
 const tabVariants: TabVariant[] = ['filter', 'segment'];
+const inputSizes: InputProps['size'][] = ['sm', 'md', 'lg'];
 
 // Te warianty są zaprojektowane na jasną kartę.
 const onPaper: ButtonVariant[] = ['dark', 'outline-dark'];
@@ -25,6 +28,41 @@ const onPaper: ButtonVariant[] = ['dark', 'outline-dark'];
 export const DevPage = () => {
   return (
     <div className="flex flex-col gap-4 p-5">
+      <section className="flex flex-col gap-3">
+        <h2 className="font-sans text-label">AppHeader</h2>
+        <AppHeader title="Plecak" onBack={() => {}} rightText="640 eb" />
+        <AppHeader title="Postać" onBack={() => {}} />
+        <AppHeader title="Wybierz postać" />
+        <AppHeader
+          title="Bardzo długi tytuł, który nie mieści się na telefonie"
+          onBack={() => {}}
+          rightText="640 eb"
+        />
+      </section>
+
+      {inputSizes.map((size) => (
+        <section key={size} className="flex flex-col gap-3">
+          <h2 className="font-sans text-label">Input {size}</h2>
+          <Input
+            size={size}
+            placeholder="Zwykłe"
+            aria-label={`${size} zwykłe`}
+          />
+          <Input
+            size={size}
+            placeholder="Z błędem"
+            aria-label={`${size} z błędem`}
+            invalid
+          />
+          <Input
+            size={size}
+            placeholder="Wyłączone"
+            aria-label={`${size} wyłączone`}
+            disabled
+          />
+        </section>
+      ))}
+
       {buttonVariants.map((variant) => (
         <section
           key={variant}
