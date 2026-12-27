@@ -69,10 +69,14 @@ jobs:
       - run: npm ci
       - run: npm run build -w web
 
+
   image:
     needs: [lint, test-api, build-web]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
       - run: echo "APP_VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
@@ -85,13 +89,21 @@ jobs:
           tags: ghcr.io/ryczekmateusz/red-agent:${{ env.APP_VERSION }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          build-args: APP_VERSION=${{ env.APP_VERSION }}
       - run: cp .env.prod.example .env.prod
       - run: docker compose -f compose.prod.yaml --env-file .env.prod up -d --wait
       - run: curl --fail --silent --show-error http://localhost:3000/api/health
-      - run: curl --fail --silent --show-error http://localhost:3000/
+      - run: curl --fail --silent --show-error http://localhost:3000/ | grep 'id="root"'
+      - if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: docker push "ghcr.io/ryczekmateusz/red-agent:$APP_VERSION"
       - if: ${{ failure() }}
         run: docker compose -f compose.prod.yaml --env-file .env.prod logs --no-color
-
 
   ci-ok:
     needs: [lint, test-api, build-web, image]

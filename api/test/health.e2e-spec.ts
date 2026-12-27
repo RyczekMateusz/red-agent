@@ -27,6 +27,10 @@ describe('Zdrowie serwera', () => {
       .get('/api/health')
       .expect(200);
 
-    expect(response.body).toEqual({ status: 'ok', database: 'ok' });
+    expect(response.body).toEqual({
+      status: 'ok',
+      database: 'ok',
+      version: expect.stringMatching(/.+/),
+    });
   });
 });

@@ -23,6 +23,9 @@ COPY --from=build /app/api/dist ./api/dist
 COPY --from=build /app/api/prisma7.config.ts ./api/
 COPY --from=build /app/api/prisma ./api/prisma
 RUN mkdir -p api/uploads && chown node:node api/uploads
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+LABEL org.opencontainers.image.source=https://github.com/ryczekmateusz/red-agent
 USER node
 WORKDIR /app/api
 EXPOSE 3000
