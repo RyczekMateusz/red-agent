@@ -1,8 +1,12 @@
 @theme {
   --color-surface-well: #1a0b0c;
   --color-surface-body: #2c1314;
+  --color-surface-body-hover: #3d1b1d;
   --color-surface-key: #4a191a;
+  --color-surface-key-hover: #642627;
+  --color-surface-key-press: #7d3b39;
   --color-surface-paper: #f3e6d8;
+  --color-surface-paper-hover: #e4d3c3;
   --color-surface-paper-dim: #cfb9a8;
   --color-primary: #f3e6d8;
   --color-secondary: #d9b5ab;
@@ -12,6 +16,8 @@
   --color-placeholder: #6b4a45;
   --color-sold: #cf968e;
   --color-accent: #f0443a;
+  --color-accent-hover: #ff6a5e;
+  --color-accent-press: #c9352c;
   --color-on-accent: #1a0b0c;
   --color-warning: #f2b84b;
   --color-edge-key: #b0706a;

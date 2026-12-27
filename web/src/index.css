@@ -10,4 +10,8 @@
   body {
     @apply bg-surface-body text-primary font-sans;
   }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }
