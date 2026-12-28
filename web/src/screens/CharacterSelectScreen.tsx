@@ -6,7 +6,7 @@ import { useSelectedCharacter } from '../hooks/useSelectedCharacter';
 import { useNavigate } from '@tanstack/react-router';
 
 export const CharacterSelectScreen = () => {
-  const { selectCharacter } = useSelectedCharacter();
+  const { saveCharacterInStorage } = useSelectedCharacter();
   const navigate = useNavigate();
   const {
     data: characters = [],
@@ -18,7 +18,7 @@ export const CharacterSelectScreen = () => {
   });
 
   const onSelect = (id: number) => {
-    selectCharacter(id);
+    saveCharacterInStorage(id);
     void navigate({ to: '/', replace: true });
   };
 
