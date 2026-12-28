@@ -12,7 +12,20 @@ datasource db {
   provider = "postgresql"
 }
 
-model Probe {
+model Character {
   id   Int    @id @default(autoincrement())
-  name String
+  name String @unique @db.VarChar(48)
+  role String
+  roleRank Int
+  hp Int
+  maxHp Int
+  humanity Int
+  maxHumanity Int
+  bodyArmor Int
+  maxBodyArmor Int
+  headArmor Int
+  maxHeadArmor Int
+  luck Int
+  maxLuck Int
+  money Int @default(0)
 }
