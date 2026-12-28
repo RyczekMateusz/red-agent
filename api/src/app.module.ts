@@ -6,6 +6,7 @@ import { envSchema } from './config/env.schema.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { join } from 'node:path';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { CharactersModule } from './characters/characters.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
     }),
     HealthModule,
     PrismaModule,
+    CharactersModule,
   ],
   providers: [
     {

@@ -20,6 +20,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/characters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CharactersController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/characters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CharactersController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -31,6 +63,28 @@ export interface components {
             database: "ok";
             version: string;
         };
+        CharacterSummary: {
+            id: number;
+            name: string;
+            role: string;
+        };
+        CharacterDetails: {
+            id: number;
+            name: string;
+            role: string;
+            roleRank: number;
+            hp: number;
+            maxHp: number;
+            money: number;
+            humanity: number;
+            maxHumanity: number;
+            bodyArmor: number;
+            maxBodyArmor: number;
+            headArmor: number;
+            maxHeadArmor: number;
+            luck: number;
+            maxLuck: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -39,6 +93,8 @@ export interface components {
     pathItems: never;
 }
 export type Health = components['schemas']['Health'];
+export type CharacterSummary = components['schemas']['CharacterSummary'];
+export type CharacterDetails = components['schemas']['CharacterDetails'];
 export type $defs = Record<string, never>;
 export interface operations {
     HealthController_check: {
@@ -56,6 +112,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    CharactersController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharacterSummary"][];
+                };
+            };
+        };
+    };
+    CharactersController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharacterDetails"];
                 };
             };
         };
