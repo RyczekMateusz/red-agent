@@ -1,16 +1,17 @@
 import type { Health } from './api-schema';
+import { trackedFetch } from './trackedFetch';
 
 export class ApiError extends Error {
   status: number;
 
   constructor(status: number) {
-    super(`Serwer responded with code ${status}`);
+    super(`Server responded with status ${status}`);
     this.status = status;
   }
 }
 
 export async function apiGet<T>(path: string): Promise<T> {
-  const response = await fetch(path);
+  const response = await trackedFetch(path);
   if (!response.ok) {
     throw new ApiError(response.status);
   }

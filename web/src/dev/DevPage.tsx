@@ -1,3 +1,4 @@
+// oxlint-disable no-unused-vars
 import clsx from 'clsx';
 import {
   Button,
@@ -7,6 +8,7 @@ import {
 import { Tab, type TabVariant } from '../components/Tab';
 import { AppHeader } from '../components/AppHeader';
 import { Input, type InputProps } from '../components/Input';
+import { StateMessage } from '../components/StateMessage';
 
 const buttonVariants: ButtonVariant[] = [
   'primary',
@@ -28,7 +30,16 @@ const onPaper: ButtonVariant[] = ['dark', 'outline-dark'];
 export const DevPage = () => {
   return (
     <div className="flex flex-col gap-4 p-5">
-      <section className="flex flex-col gap-3">
+      <StateMessage title="Title" kind="empty" />
+      <StateMessage title="Title" kind="loading" />
+      <StateMessage
+        title="Title"
+        kind="error"
+        text="Sprawdź, czy jesteś w tej samej sieci Wi-Fi co MG."
+        action="Hello"
+        onAction={() => {}}
+      />
+      {/* <section className="flex flex-col gap-3">
         <h2 className="font-sans text-label">AppHeader</h2>
         <AppHeader title="Plecak" onBack={() => {}} rightText="640 eb" />
         <AppHeader title="Postać" onBack={() => {}} />
@@ -122,7 +133,7 @@ export const DevPage = () => {
             </Tab>
           </div>
         </section>
-      ))}
+      ))} */}
     </div>
   );
 };

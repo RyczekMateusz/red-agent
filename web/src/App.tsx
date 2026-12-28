@@ -1,16 +1,6 @@
-import { ServerStatus } from './components/ServerStatus';
-import { DevPage } from './dev/DevPage';
+import { RouterProvider } from '@tanstack/react-router';
+import { router } from './router';
 
-const showDevPage = import.meta.env.DEV && window.location.pathname === '/dev';
-
-function App() {
-  return (
-    <>
-      <section id="center">
-        {showDevPage ? <DevPage /> : <ServerStatus />}
-      </section>
-    </>
-  );
+export default function App() {
+  return <RouterProvider router={router} />;
 }
-
-export default App;
