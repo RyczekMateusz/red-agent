@@ -68,7 +68,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build -w web
-
+      - run: git diff --exit-code web/src/routeTree.gen.ts
 
   image:
     needs: [lint, test-api, build-web]
