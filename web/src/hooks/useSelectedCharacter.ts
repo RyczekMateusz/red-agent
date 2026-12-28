@@ -12,7 +12,7 @@ export const useSelectedCharacter = () => {
     readCharacterIdFromStorage,
   );
 
-  const selectCharacter = (id: number) => {
+  const saveCharacterInStorage = (id: number) => {
     localStorage.setItem(STORAGE_KEY, id.toString());
     setSelectedCharacterId(id);
   };
@@ -22,5 +22,9 @@ export const useSelectedCharacter = () => {
     setSelectedCharacterId(null);
   };
 
-  return { selectedCharacterId, selectCharacter, removeSelectedCharacter };
+  return {
+    selectedCharacterId,
+    saveCharacterInStorage,
+    removeSelectedCharacter,
+  };
 };

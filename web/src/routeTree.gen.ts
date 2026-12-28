@@ -9,13 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as PlayerRouteImport } from './routes/_player'
 import { Route as DevRouteImport } from './routes/dev'
 import { Route as SelectCharacterRouteImport } from './routes/select-character'
+import { Route as PlayerIndexRouteImport } from './routes/_player/index'
+import { Route as PlayerTabsRouteImport } from './routes/_player/_tabs'
+import { Route as PlayerTabsBackpackRouteImport } from './routes/_player/_tabs/backpack'
+import { Route as PlayerTabsCharacterRouteImport } from './routes/_player/_tabs/character'
+import { Route as PlayerTabsMessagesRouteImport } from './routes/_player/_tabs/messages'
+import { Route as PlayerTabsMarketIndexRouteImport } from './routes/_player/_tabs/market/index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const PlayerRoute = PlayerRouteImport.update({
+  id: '/_player',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevRoute = DevRouteImport.update({
@@ -28,44 +33,111 @@ const SelectCharacterRoute = SelectCharacterRouteImport.update({
   path: '/select-character',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayerIndexRoute = PlayerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PlayerRoute,
+} as any)
+const PlayerTabsRoute = PlayerTabsRouteImport.update({
+  id: '/_tabs',
+  getParentRoute: () => PlayerRoute,
+} as any)
+const PlayerTabsBackpackRoute = PlayerTabsBackpackRouteImport.update({
+  id: '/backpack',
+  path: '/backpack',
+  getParentRoute: () => PlayerTabsRoute,
+} as any)
+const PlayerTabsCharacterRoute = PlayerTabsCharacterRouteImport.update({
+  id: '/character',
+  path: '/character',
+  getParentRoute: () => PlayerTabsRoute,
+} as any)
+const PlayerTabsMessagesRoute = PlayerTabsMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => PlayerTabsRoute,
+} as any)
+const PlayerTabsMarketIndexRoute = PlayerTabsMarketIndexRouteImport.update({
+  id: '/market/',
+  path: '/market/',
+  getParentRoute: () => PlayerTabsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof PlayerIndexRoute
   '/dev': typeof DevRoute
   '/select-character': typeof SelectCharacterRoute
+  '/backpack': typeof PlayerTabsBackpackRoute
+  '/character': typeof PlayerTabsCharacterRoute
+  '/messages': typeof PlayerTabsMessagesRoute
+  '/market/': typeof PlayerTabsMarketIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/dev': typeof DevRoute
   '/select-character': typeof SelectCharacterRoute
+  '/': typeof PlayerIndexRoute
+  '/backpack': typeof PlayerTabsBackpackRoute
+  '/character': typeof PlayerTabsCharacterRoute
+  '/messages': typeof PlayerTabsMessagesRoute
+  '/market': typeof PlayerTabsMarketIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_player': typeof PlayerRouteWithChildren
   '/dev': typeof DevRoute
   '/select-character': typeof SelectCharacterRoute
+  '/_player/_tabs': typeof PlayerTabsRouteWithChildren
+  '/_player/': typeof PlayerIndexRoute
+  '/_player/_tabs/backpack': typeof PlayerTabsBackpackRoute
+  '/_player/_tabs/character': typeof PlayerTabsCharacterRoute
+  '/_player/_tabs/messages': typeof PlayerTabsMessagesRoute
+  '/_player/_tabs/market/': typeof PlayerTabsMarketIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dev' | '/select-character'
+  fullPaths:
+    | '/'
+    | '/dev'
+    | '/select-character'
+    | '/backpack'
+    | '/character'
+    | '/messages'
+    | '/market/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev' | '/select-character'
-  id: '__root__' | '/' | '/dev' | '/select-character'
+  to:
+    | '/dev'
+    | '/select-character'
+    | '/'
+    | '/backpack'
+    | '/character'
+    | '/messages'
+    | '/market'
+  id:
+    | '__root__'
+    | '/_player'
+    | '/dev'
+    | '/select-character'
+    | '/_player/_tabs'
+    | '/_player/'
+    | '/_player/_tabs/backpack'
+    | '/_player/_tabs/character'
+    | '/_player/_tabs/messages'
+    | '/_player/_tabs/market/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  PlayerRoute: typeof PlayerRouteWithChildren
   DevRoute: typeof DevRoute
   SelectCharacterRoute: typeof SelectCharacterRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_player': {
+      id: '/_player'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof PlayerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev': {
@@ -82,11 +154,84 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SelectCharacterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_player/': {
+      id: '/_player/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof PlayerIndexRouteImport
+      parentRoute: typeof PlayerRoute
+    }
+    '/_player/_tabs': {
+      id: '/_player/_tabs'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PlayerTabsRouteImport
+      parentRoute: typeof PlayerRoute
+    }
+    '/_player/_tabs/backpack': {
+      id: '/_player/_tabs/backpack'
+      path: '/backpack'
+      fullPath: '/backpack'
+      preLoaderRoute: typeof PlayerTabsBackpackRouteImport
+      parentRoute: typeof PlayerTabsRoute
+    }
+    '/_player/_tabs/character': {
+      id: '/_player/_tabs/character'
+      path: '/character'
+      fullPath: '/character'
+      preLoaderRoute: typeof PlayerTabsCharacterRouteImport
+      parentRoute: typeof PlayerTabsRoute
+    }
+    '/_player/_tabs/messages': {
+      id: '/_player/_tabs/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof PlayerTabsMessagesRouteImport
+      parentRoute: typeof PlayerTabsRoute
+    }
+    '/_player/_tabs/market/': {
+      id: '/_player/_tabs/market/'
+      path: '/market'
+      fullPath: '/market/'
+      preLoaderRoute: typeof PlayerTabsMarketIndexRouteImport
+      parentRoute: typeof PlayerTabsRoute
+    }
   }
 }
 
+interface PlayerTabsRouteChildren {
+  PlayerTabsBackpackRoute: typeof PlayerTabsBackpackRoute
+  PlayerTabsCharacterRoute: typeof PlayerTabsCharacterRoute
+  PlayerTabsMessagesRoute: typeof PlayerTabsMessagesRoute
+  PlayerTabsMarketIndexRoute: typeof PlayerTabsMarketIndexRoute
+}
+
+const PlayerTabsRouteChildren: PlayerTabsRouteChildren = {
+  PlayerTabsBackpackRoute: PlayerTabsBackpackRoute,
+  PlayerTabsCharacterRoute: PlayerTabsCharacterRoute,
+  PlayerTabsMessagesRoute: PlayerTabsMessagesRoute,
+  PlayerTabsMarketIndexRoute: PlayerTabsMarketIndexRoute,
+}
+
+const PlayerTabsRouteWithChildren = PlayerTabsRoute._addFileChildren(
+  PlayerTabsRouteChildren,
+)
+
+interface PlayerRouteChildren {
+  PlayerTabsRoute: typeof PlayerTabsRouteWithChildren
+  PlayerIndexRoute: typeof PlayerIndexRoute
+}
+
+const PlayerRouteChildren: PlayerRouteChildren = {
+  PlayerTabsRoute: PlayerTabsRouteWithChildren,
+  PlayerIndexRoute: PlayerIndexRoute,
+}
+
+const PlayerRouteWithChildren =
+  PlayerRoute._addFileChildren(PlayerRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  PlayerRoute: PlayerRouteWithChildren,
   DevRoute: DevRoute,
   SelectCharacterRoute: SelectCharacterRoute,
 }
