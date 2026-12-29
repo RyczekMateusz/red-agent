@@ -1,12 +1,16 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { CharactersService } from './characters.service.js';
 import {
-  characterDetailsSchema,
+  type CounterParams,
   type CharacterParams,
   type HpChange,
+  type CounterChange,
+  characterDetailsSchema,
   characterParamsSchema,
   characterSummarySchema,
   hpChangeSchema,
+  counterParamsSchema,
+  counterChangeSchema,
 } from './characters.schemas.js';
 import { JsonResponse } from '../json-response.js';
 import z from 'zod';
@@ -45,5 +49,19 @@ export class CharactersController {
     @Body({ schema: hpChangeSchema }) body: HpChange,
   ) {
     return this.charactersService.heal(params.id, body.amount);
+  }
+
+  @Post(':id/counters/:counter')
+  @JsonResponse(characterDetailsSchema)
+  @HttpCode(200)
+  changeCounter(
+    @Param({ schema: counterParamsSchema }) params: CounterParams,
+    @Body({ schema: counterChangeSchema }) body: CounterChange,
+  ) {
+    return this.charactersService.changeCounter(
+      params.id,
+      params.counter,
+      body.delta,
+    );
   }
 }

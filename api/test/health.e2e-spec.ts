@@ -5,7 +5,7 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 
-describe('Zdrowie serwera', () => {
+describe('Health', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
@@ -22,7 +22,7 @@ describe('Zdrowie serwera', () => {
     await app.close();
   });
 
-  it('odpowiada, że serwer i baza działają', async () => {
+  it('reports that the server and database are up', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/health')
       .expect(200);

@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/characters/{id}/counters/{counter}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CharactersController_changeCounter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -123,6 +139,10 @@ export interface components {
         HpChange: {
             amount: number;
         };
+        CounterChange: {
+            /** @enum {number} */
+            delta: -1 | 1;
+        };
     };
     responses: never;
     parameters: never;
@@ -134,6 +154,7 @@ export type Health = components['schemas']['Health'];
 export type CharacterSummary = components['schemas']['CharacterSummary'];
 export type CharacterDetails = components['schemas']['CharacterDetails'];
 export type HpChange = components['schemas']['HpChange'];
+export type CounterChange = components['schemas']['CounterChange'];
 export type $defs = Record<string, never>;
 export interface operations {
     HealthController_check: {
@@ -232,6 +253,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["HpChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharacterDetails"];
+                };
+            };
+        };
+    };
+    CharactersController_changeCounter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                counter: "headArmor" | "bodyArmor" | "luck" | "humanity";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterChange"];
             };
         };
         responses: {
