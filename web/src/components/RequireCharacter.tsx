@@ -12,6 +12,7 @@ export const RequireCharacter = () => {
     data: characterData,
     isLoading,
     error,
+    refetch,
   } = useQuery({
     ...characterQuery.getById(selectedCharacterId!),
     enabled: !!selectedCharacterId,
@@ -30,7 +31,16 @@ export const RequireCharacter = () => {
   }
 
   if (!characterData) {
-    return <StateMessage kind="error" title="Failed to load character data" />;
+    return (
+      <StateMessage
+        kind="error"
+        title="Failed to load character data"
+        action="Retry"
+        onAction={() => {
+          void refetch();
+        }}
+      />
+    );
   }
 
   return <Outlet />;
