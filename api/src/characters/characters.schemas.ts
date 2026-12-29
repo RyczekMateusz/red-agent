@@ -27,7 +27,16 @@ export const characterDetailsSchema = z
     maxHeadArmor: z.int(),
     luck: z.int(),
     maxLuck: z.int(),
+    woundState: z.enum(['none', 'light', 'serious', 'mortal']),
+    actionPenalty: z.int(),
   })
   .meta({ id: 'CharacterDetails' });
 
+export const hpChangeSchema = z
+  .object({
+    amount: z.int32().positive(),
+  })
+  .meta({ id: 'HpChange' });
+
 export type CharacterParams = z.infer<typeof characterParamsSchema>;
+export type HpChange = z.infer<typeof hpChangeSchema>;
