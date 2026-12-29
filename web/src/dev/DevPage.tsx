@@ -9,6 +9,10 @@ import { Tab, type TabVariant } from '../components/Tab';
 import { AppHeader } from '../components/AppHeader';
 import { Input, type InputProps } from '../components/Input';
 import { StateMessage } from '../components/StateMessage';
+import { HpBar } from '../components/HpBar';
+import { Tile } from '../components/Tile';
+import { BagIcon, CharacterIcon, MessageIcon } from '../components/icons';
+import { BackpackScreen } from '../screens/BackpackScreen';
 
 const buttonVariants: ButtonVariant[] = [
   'primary',
@@ -27,10 +31,40 @@ const inputSizes: InputProps['size'][] = ['sm', 'md', 'lg'];
 // Te warianty są zaprojektowane na jasną kartę.
 const onPaper: ButtonVariant[] = ['dark', 'outline-dark'];
 
+// 31/45, pasek 18/45 z lost 13 i warning, pasek 60/60 oraz kafelki w obu układach i jeden z disabled.
+
 export const DevPage = () => {
   return (
     <div className="flex flex-col gap-4 p-5">
-      <StateMessage title="Title" kind="empty" />
+      <HpBar max={45} value={31} />
+      <HpBar max={45} value={18} lost={13} warning />
+      <HpBar max={60} value={60} />
+
+      <Tile
+        title="Plecak"
+        subtitle="Pancerz: głowa 7, tułów 11"
+        Icon={CharacterIcon}
+        to="/dev"
+      />
+
+      <Tile
+        title="Wiadomości"
+        subtitle="Nowe od: Ito"
+        badge={2}
+        Icon={MessageIcon}
+        to="/dev"
+        layout="column"
+      />
+
+      <Tile
+        title="Plecak"
+        subtitle="Przedmioty: 4"
+        Icon={BagIcon}
+        to="/dev"
+        layout="column"
+        disabled
+      />
+      {/* <StateMessage title="Title" kind="empty" />
       <StateMessage title="Title" kind="loading" />
       <StateMessage
         title="Title"
@@ -38,7 +72,7 @@ export const DevPage = () => {
         text="Sprawdź, czy jesteś w tej samej sieci Wi-Fi co MG."
         action="Hello"
         onAction={() => {}}
-      />
+      /> */}
       {/* <section className="flex flex-col gap-3">
         <h2 className="font-sans text-label">AppHeader</h2>
         <AppHeader title="Plecak" onBack={() => {}} rightText="640 eb" />
