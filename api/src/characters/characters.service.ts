@@ -1,7 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { applyDamage, applyHeal, getWoundState } from './hp.js';
 import { Character } from '../generated/prisma/client.js';
+import { CounterChange, CounterParams } from './characters.schemas.js';
+
+const MAX_ATTEMPTS = 10;
+const MAX_FIELD = {
+  headArmor: 'maxHeadArmor',
+  bodyArmor: 'maxBodyArmor',
+  luck: 'maxLuck',
+  humanity: 'maxHumanity',
+} as const;
 
 @Injectable()
 export class CharactersService {
@@ -12,6 +25,23 @@ export class CharactersService {
       ...character,
       ...getWoundState({ hp: character.hp, maxHp: character.maxHp }),
     };
+  }
+
+  private async changeHp(
+    id: number,
+    calculate: (character: Character) => number,
+  ) {
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      const character = await this.findOne(id);
+      const { count } = await this.prisma.character.updateMany({
+        where: { id, hp: character.hp },
+        data: { hp: calculate(character) },
+      });
+      if (count === 1) {
+        return this.findOne(id);
+      }
+    }
+    throw new ConflictException('HP is changing too fast, try again');
   }
 
   findMany() {
@@ -29,23 +59,30 @@ export class CharactersService {
     return this.toDetails(character);
   }
 
-  async damage(id: number, amount: number) {
-    const character = await this.findOne(id);
-    const updated = await this.prisma.character.update({
-      where: { id },
-      data: { hp: applyDamage({ hp: character.hp, amount }) },
-    });
-    return this.toDetails(updated);
+  damage(id: number, amount: number) {
+    return this.changeHp(id, ({ hp }) => applyDamage({ hp, amount }));
   }
 
-  async heal(id: number, amount: number) {
-    const character = await this.findOne(id);
-    const updated = await this.prisma.character.update({
-      where: { id },
-      data: {
-        hp: applyHeal({ hp: character.hp, amount, maxHp: character.maxHp }),
-      },
+  heal(id: number, amount: number) {
+    return this.changeHp(id, ({ hp, maxHp }) =>
+      applyHeal({ hp, maxHp, amount }),
+    );
+  }
+
+  async changeCounter(
+    id: number,
+    counter: CounterParams['counter'],
+    delta: CounterChange['delta'],
+  ) {
+    const max = this.prisma.character.fields[MAX_FIELD[counter]];
+    const { count } = await this.prisma.character.updateMany({
+      where: { id, [counter]: delta === 1 ? { lt: max } : { gt: 0 } },
+      data: { [counter]: { increment: delta } },
     });
-    return this.toDetails(updated);
+    const character = await this.findOne(id);
+    if (count === 0) {
+      throw new ConflictException(`${counter} is already at its limit`);
+    }
+    return character;
   }
 }

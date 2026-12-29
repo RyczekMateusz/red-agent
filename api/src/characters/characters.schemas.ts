@@ -38,5 +38,18 @@ export const hpChangeSchema = z
   })
   .meta({ id: 'HpChange' });
 
+export const counterParamsSchema = z.object({
+  ...characterParamsSchema.shape,
+  counter: z.enum(['headArmor', 'bodyArmor', 'luck', 'humanity']),
+});
+
+export const counterChangeSchema = z
+  .object({
+    delta: z.literal([-1, 1]),
+  })
+  .meta({ id: 'CounterChange' });
+
 export type CharacterParams = z.infer<typeof characterParamsSchema>;
 export type HpChange = z.infer<typeof hpChangeSchema>;
+export type CounterParams = z.infer<typeof counterParamsSchema>;
+export type CounterChange = z.infer<typeof counterChangeSchema>;
