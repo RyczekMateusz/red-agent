@@ -1,0 +1,37 @@
+import type { CharacterDetails } from './api-schema';
+
+type PreviewDamageProps = {
+  hp: number;
+  maxHp: number;
+  amount: number;
+};
+
+type WoundStatus = Pick<CharacterDetails, 'woundState' | 'actionPenalty'>;
+
+type DamagePreview = WoundStatus & {
+  hp: number;
+  lost: number;
+};
+
+// Same rules as in api/src/characters/hp.ts. Keep both files in sync.
+const getWoundState = (hp: number, maxHp: number): WoundStatus => {
+  if (hp === 0) return { woundState: 'mortal', actionPenalty: -4 };
+  if (hp < maxHp / 2) return { woundState: 'serious', actionPenalty: -2 };
+  if (hp < maxHp) return { woundState: 'light', actionPenalty: 0 };
+  return { woundState: 'none', actionPenalty: 0 };
+};
+
+// Preview only. The server calculates the real result.
+export const previewDamage = ({
+  hp,
+  maxHp,
+  amount,
+}: PreviewDamageProps): DamagePreview => {
+  const newHp = Math.max(hp - amount, 0);
+
+  return {
+    hp: newHp,
+    lost: hp - newHp,
+    ...getWoundState(newHp, maxHp),
+  };
+};
