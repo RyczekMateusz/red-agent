@@ -4,12 +4,15 @@ import type { CharacterDetails } from '../lib/api-schema';
 import { queryClient } from '../lib/queryClient';
 import { characterQuery } from '../queries/characters';
 
-export const useDamage = (characterId: number) => {
+export const useDamageOrHeal = (
+  characterId: number,
+  action: 'damage' | 'heal',
+) => {
   return useMutation({
     mutationFn: (amount: number) =>
       apiSend<CharacterDetails>(
         'POST',
-        `/api/characters/${characterId}/damage`,
+        `/api/characters/${characterId}/${action}`,
         { amount },
       ),
     // The response has the same shape as the character details query.

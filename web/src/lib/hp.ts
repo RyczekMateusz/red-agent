@@ -8,7 +8,7 @@ type PreviewDamageProps = {
 
 type WoundStatus = Pick<CharacterDetails, 'woundState' | 'actionPenalty'>;
 
-type DamagePreview = WoundStatus & {
+export type HpPreview = WoundStatus & {
   hp: number;
   lost: number;
 };
@@ -26,12 +26,26 @@ export const previewDamage = ({
   hp,
   maxHp,
   amount,
-}: PreviewDamageProps): DamagePreview => {
+}: PreviewDamageProps): HpPreview => {
   const newHp = Math.max(hp - amount, 0);
 
   return {
     hp: newHp,
     lost: hp - newHp,
+    ...getWoundState(newHp, maxHp),
+  };
+};
+
+export const previewHeal = ({
+  hp,
+  maxHp,
+  amount,
+}: PreviewDamageProps): HpPreview => {
+  const newHp = Math.min(hp + amount, maxHp);
+
+  return {
+    hp: newHp,
+    lost: 0,
     ...getWoundState(newHp, maxHp),
   };
 };
