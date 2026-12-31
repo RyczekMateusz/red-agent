@@ -1,8 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 import { AppHeader } from '../components/AppHeader';
-import { useQuery } from '@tanstack/react-query';
-import { characterQuery } from '../queries/characters';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { characterMutations, characterQuery } from '../queries/characters';
 import { useSelectedCharacter } from '../hooks/useSelectedCharacter';
+import { HpSummary } from '../components/HpSummary';
+import { Counter } from '../components/Counter';
+import { Button } from '../components/Button';
 
 export const CharacterScreen = () => {
   const navigate = useNavigate();
@@ -12,12 +15,76 @@ export const CharacterScreen = () => {
     enabled: false,
   });
 
+  const { mutate, isPending } = useMutation({
+    ...characterMutations.updateCounter,
+  });
+
+  const counters = [
+    {
+      counterName: 'headArmor',
+      label: 'Pancerz: głowa',
+      value: characterData?.headArmor || 0,
+      maxValue: characterData?.maxHeadArmor || 0,
+    },
+    {
+      counterName: 'bodyArmor',
+      label: 'Pancerz: tułów',
+      value: characterData?.bodyArmor || 0,
+      maxValue: characterData?.maxBodyArmor || 0,
+    },
+    {
+      counterName: 'luck',
+      label: 'Szczęście',
+      value: characterData?.luck || 0,
+      maxValue: characterData?.maxLuck || 0,
+    },
+    {
+      counterName: 'humanity',
+      label: 'Człowieczeństwo',
+      value: characterData?.humanity || 0,
+      maxValue: characterData?.maxHumanity || 0,
+    },
+  ] as const;
+
+  const updateCounterFn = (
+    counter: 'headArmor' | 'bodyArmor' | 'luck' | 'humanity',
+    delta: 1 | -1,
+  ) => mutate({ counter, id: characterData!.id, delta });
+
   return (
-    <div>
+    <div className="flex flex-col h-full">
       <AppHeader
         title={characterData!.name}
         onBack={() => navigate({ to: '/' })}
       />
+      <div className="p-4 bg-surface-well">
+        <HpSummary character={characterData!} size="md" />
+      </div>
+
+      <div className="flex-1 p-1 grid grid-cols-2 grid-rows-2 gap-1">
+        {counters.map(({ counterName, ...rest }, index) => (
+          <Counter
+            key={index}
+            {...rest}
+            pending={isPending}
+            onDecrement={() => updateCounterFn(counterName, -1)}
+            onIncrement={() => updateCounterFn(counterName, 1)}
+          />
+        ))}
+      </div>
+
+      <div className="px-1 pb-3 flex gap-1">
+        <Button variant="secondary" size="lg" className="flex-1">
+          Leczenie
+        </Button>
+        <Button
+          size="lg"
+          className="flex-[1.6_1_0]"
+          onClick={() => navigate({ to: '/character/damage' })}
+        >
+          Obrażenia
+        </Button>
+      </div>
     </div>
   );
 };

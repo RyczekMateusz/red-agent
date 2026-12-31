@@ -8,8 +8,8 @@ import {
   MarketIcon,
   MessageIcon,
 } from '../components/icons';
-import { HpBar } from '../components/HpBar';
 import { StateMessage } from '../components/StateMessage';
+import { HpSummary } from '../components/HpSummary';
 
 export const HomeScreen = () => {
   const { selectedCharacterId } = useSelectedCharacter();
@@ -21,8 +21,7 @@ export const HomeScreen = () => {
     return <StateMessage title="Loading..." kind="loading" />;
   }
 
-  const { name, role, roleRank, money, hp, maxHp, bodyArmor, headArmor } =
-    characterData!;
+  const { name, role, roleRank, money, bodyArmor, headArmor } = characterData!;
   return (
     <div className="w-full h-full overflow-hidden bg-surface-body text-primary flex flex-col font-sans text-body">
       <div className="px-4 py-6 flex flex-col gap-4 bg-surface-well">
@@ -39,16 +38,7 @@ export const HomeScreen = () => {
           </span>
         </div>
 
-        <div className="flex items-end gap-3">
-          <span className="font-display text-hp-lg">{hp}</span>
-          <div className="flex flex-col">
-            <span className="text-secondary text-body-lg">HP z {maxHp}</span>
-            <span className="text-body-lg-strong">Lekkie rany</span>
-            <span className="text-body-lg">Brak kar</span>
-          </div>
-        </div>
-
-        <HpBar max={maxHp} value={hp} />
+        <HpSummary character={characterData!} size="lg" />
       </div>
 
       <div className="flex-1 p-1 flex flex-col gap-1">
