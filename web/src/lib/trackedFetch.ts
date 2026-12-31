@@ -3,9 +3,12 @@ import { apiDevtoolsClient } from './apiDevtoolsClient';
 let lastRequestId = 0;
 
 // Works like fetch, but in development it also reports the request to Devtools.
-export async function trackedFetch(path: string): Promise<Response> {
+export async function trackedFetch(
+  path: string,
+  init?: RequestInit,
+): Promise<Response> {
   if (!import.meta.env.DEV) {
-    return fetch(path);
+    return fetch(path, init);
   }
 
   const id = ++lastRequestId;
@@ -14,13 +17,13 @@ export async function trackedFetch(path: string): Promise<Response> {
 
   apiDevtoolsClient.emit('request-started', {
     id,
-    method: 'GET',
+    method: init?.method ?? 'GET',
     path,
     startedAt: Date.now(),
   });
 
   try {
-    const response = await fetch(path);
+    const response = await fetch(path, init);
     status = response.status;
     return response;
   } finally {

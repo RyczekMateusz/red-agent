@@ -17,6 +17,7 @@ import { Route as PlayerTabsRouteImport } from './routes/_player/_tabs'
 import { Route as PlayerTabsBackpackRouteImport } from './routes/_player/_tabs/backpack'
 import { Route as PlayerTabsCharacterRouteImport } from './routes/_player/_tabs/character'
 import { Route as PlayerTabsMessagesRouteImport } from './routes/_player/_tabs/messages'
+import { Route as PlayerCharacterDamageRouteImport } from './routes/_player/character/damage'
 import { Route as PlayerTabsMarketIndexRouteImport } from './routes/_player/_tabs/market/index'
 
 const PlayerRoute = PlayerRouteImport.update({
@@ -57,6 +58,11 @@ const PlayerTabsMessagesRoute = PlayerTabsMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => PlayerTabsRoute,
 } as any)
+const PlayerCharacterDamageRoute = PlayerCharacterDamageRouteImport.update({
+  id: '/character/damage',
+  path: '/character/damage',
+  getParentRoute: () => PlayerRoute,
+} as any)
 const PlayerTabsMarketIndexRoute = PlayerTabsMarketIndexRouteImport.update({
   id: '/market/',
   path: '/market/',
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/backpack': typeof PlayerTabsBackpackRoute
   '/character': typeof PlayerTabsCharacterRoute
   '/messages': typeof PlayerTabsMessagesRoute
+  '/character/damage': typeof PlayerCharacterDamageRoute
   '/market/': typeof PlayerTabsMarketIndexRoute
 }
 export interface FileRoutesByTo {
@@ -79,6 +86,7 @@ export interface FileRoutesByTo {
   '/backpack': typeof PlayerTabsBackpackRoute
   '/character': typeof PlayerTabsCharacterRoute
   '/messages': typeof PlayerTabsMessagesRoute
+  '/character/damage': typeof PlayerCharacterDamageRoute
   '/market': typeof PlayerTabsMarketIndexRoute
 }
 export interface FileRoutesById {
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   '/_player/_tabs/backpack': typeof PlayerTabsBackpackRoute
   '/_player/_tabs/character': typeof PlayerTabsCharacterRoute
   '/_player/_tabs/messages': typeof PlayerTabsMessagesRoute
+  '/_player/character/damage': typeof PlayerCharacterDamageRoute
   '/_player/_tabs/market/': typeof PlayerTabsMarketIndexRoute
 }
 export interface FileRouteTypes {
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
     | '/backpack'
     | '/character'
     | '/messages'
+    | '/character/damage'
     | '/market/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/backpack'
     | '/character'
     | '/messages'
+    | '/character/damage'
     | '/market'
   id:
     | '__root__'
@@ -122,6 +133,7 @@ export interface FileRouteTypes {
     | '/_player/_tabs/backpack'
     | '/_player/_tabs/character'
     | '/_player/_tabs/messages'
+    | '/_player/character/damage'
     | '/_player/_tabs/market/'
   fileRoutesById: FileRoutesById
 }
@@ -189,6 +201,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayerTabsMessagesRouteImport
       parentRoute: typeof PlayerTabsRoute
     }
+    '/_player/character/damage': {
+      id: '/_player/character/damage'
+      path: '/character/damage'
+      fullPath: '/character/damage'
+      preLoaderRoute: typeof PlayerCharacterDamageRouteImport
+      parentRoute: typeof PlayerRoute
+    }
     '/_player/_tabs/market/': {
       id: '/_player/_tabs/market/'
       path: '/market'
@@ -220,11 +239,13 @@ const PlayerTabsRouteWithChildren = PlayerTabsRoute._addFileChildren(
 interface PlayerRouteChildren {
   PlayerTabsRoute: typeof PlayerTabsRouteWithChildren
   PlayerIndexRoute: typeof PlayerIndexRoute
+  PlayerCharacterDamageRoute: typeof PlayerCharacterDamageRoute
 }
 
 const PlayerRouteChildren: PlayerRouteChildren = {
   PlayerTabsRoute: PlayerTabsRouteWithChildren,
   PlayerIndexRoute: PlayerIndexRoute,
+  PlayerCharacterDamageRoute: PlayerCharacterDamageRoute,
 }
 
 const PlayerRouteWithChildren =
