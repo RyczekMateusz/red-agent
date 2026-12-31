@@ -74,7 +74,12 @@ export const CharacterScreen = () => {
       </div>
 
       <div className="px-1 pb-3 flex gap-1">
-        <Button variant="secondary" size="lg" className="flex-1">
+        <Button
+          variant="secondary"
+          size="lg"
+          className="flex-1"
+          onClick={() => navigate({ to: '/character/heal' })}
+        >
           Leczenie
         </Button>
         <Button
