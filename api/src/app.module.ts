@@ -7,6 +7,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { join } from 'node:path';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { CharactersModule } from './characters/characters.module.js';
+import { ItemsModule } from './items/items.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { CharactersModule } from './characters/characters.module.js';
     HealthModule,
     PrismaModule,
     CharactersModule,
+    ItemsModule,
   ],
   providers: [
     {

@@ -100,6 +100,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/characters/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ItemsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/characters/{id}/items/{ownedItemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ItemsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -143,6 +175,41 @@ export interface components {
             /** @enum {number} */
             delta: -1 | 1;
         };
+        OwnedItem: {
+            id: number;
+            ammo: number | null;
+            quantity: number;
+            equipped: boolean;
+            note: string | null;
+            item: components["schemas"]["Item"];
+        };
+        Item: {
+            id: number;
+            name: string;
+            /** @enum {string} */
+            kind: "WEAPON" | "ARMOR" | "CYBERWARE" | "AMMO" | "GEAR";
+            price: number;
+            effect: string | null;
+            description: string | null;
+            source: string | null;
+            damage: string | null;
+            rateOfFire: number | null;
+            magazineSize: number | null;
+            hands: number | null;
+            concealable: boolean | null;
+            melee: boolean | null;
+            /** @enum {string|null} */
+            quality: "POOR" | "STANDARD" | "EXCELLENT" | null;
+            skill: string | null;
+            headArmor: number | null;
+            bodyArmor: number | null;
+            armorPenalty: number | null;
+            /** @enum {string|null} */
+            slot: "NEURAL" | "EYE" | "AUDIO" | "ARM" | "LEG" | "INTERNAL" | "EXTERNAL" | "FASHION" | "BORG" | null;
+            /** @enum {string|null} */
+            installSite: "MALL" | "CLINIC" | "HOSPITAL" | null;
+            humanityLoss: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -155,6 +222,8 @@ export type CharacterSummary = components['schemas']['CharacterSummary'];
 export type CharacterDetails = components['schemas']['CharacterDetails'];
 export type HpChange = components['schemas']['HpChange'];
 export type CounterChange = components['schemas']['CounterChange'];
+export type OwnedItem = components['schemas']['OwnedItem'];
+export type Item = components['schemas']['Item'];
 export type $defs = Record<string, never>;
 export interface operations {
     HealthController_check: {
@@ -288,6 +357,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CharacterDetails"];
+                };
+            };
+        };
+    };
+    ItemsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnedItem"][];
+                };
+            };
+        };
+    };
+    ItemsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                ownedItemId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnedItem"];
                 };
             };
         };
