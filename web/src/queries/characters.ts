@@ -1,8 +1,12 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import type {
+  AmmoChange,
   CharacterDetails,
   CharacterSummary,
+  CounterChange,
   OwnedItem,
+  QuantityChange,
+  UpdateOwnedItem,
 } from '../lib/api-schema';
 import { apiGet, apiSend } from '../lib/api';
 import { queryClient } from '../lib/queryClient';
@@ -27,13 +31,23 @@ export const characterQuery = createQueryKeys('character', {
 type UpdateCounterVariables = {
   id: number;
   counter: 'headArmor' | 'bodyArmor' | 'luck' | 'humanity';
-  delta: 1 | -1;
-};
+} & CounterChange;
 
 type ChangeAmmoVar = {
   characterId: number;
   ownedItemId: number;
-  action: 1 | -1 | -10 | 'reload';
+  action: AmmoChange['delta'] | 'reload';
+};
+
+type ChangeQuantityVar = {
+  characterId: number;
+  ownedItemId: number;
+} & QuantityChange;
+
+type UpdateOwnedItemVariables = {
+  characterId: number;
+  ownedItemId: number;
+  body: UpdateOwnedItem;
 };
 
 export const characterMutations = {
@@ -69,6 +83,46 @@ export const characterMutations = {
       _data: unknown,
       _error: unknown,
       { characterId }: ChangeAmmoVar,
+    ) =>
+      queryClient.invalidateQueries({
+        queryKey: characterQuery.getById(characterId)._ctx.items.queryKey,
+      }),
+  },
+
+  updateOwnedItem: {
+    mutationKey: ['updateOwnedItem'],
+    mutationFn: ({
+      characterId,
+      ownedItemId,
+      body,
+    }: UpdateOwnedItemVariables) =>
+      apiSend<OwnedItem>(
+        'PATCH',
+        `/api/characters/${characterId}/items/${ownedItemId}`,
+        body,
+      ),
+    onSettled: (
+      _data: unknown,
+      _error: unknown,
+      { characterId }: UpdateOwnedItemVariables,
+    ) =>
+      queryClient.invalidateQueries({
+        queryKey: characterQuery.getById(characterId)._ctx.items.queryKey,
+      }),
+  },
+
+  changeQuantity: {
+    mutationKey: ['changeQuantity'],
+    mutationFn: ({ characterId, ownedItemId, delta }: ChangeQuantityVar) =>
+      apiSend<OwnedItem>(
+        'POST',
+        `/api/characters/${characterId}/items/${ownedItemId}/quantity`,
+        { delta },
+      ),
+    onSettled: (
+      _data: unknown,
+      _error: unknown,
+      { characterId }: ChangeQuantityVar,
     ) =>
       queryClient.invalidateQueries({
         queryKey: characterQuery.getById(characterId)._ctx.items.queryKey,
