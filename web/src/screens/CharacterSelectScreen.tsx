@@ -4,9 +4,11 @@ import { CharacterItem } from '../components/CharacterItem';
 import { StateMessage } from '../components/StateMessage';
 import { useSelectedCharacter } from '../hooks/useSelectedCharacter';
 import { useNavigate } from '@tanstack/react-router';
+import { AppHeader } from '../components/AppHeader';
 
 export const CharacterSelectScreen = () => {
-  const { saveCharacterInStorage } = useSelectedCharacter();
+  const { saveCharacterInStorage, selectedCharacterId } =
+    useSelectedCharacter();
   const navigate = useNavigate();
   const {
     data: characters = [],
@@ -45,14 +47,19 @@ export const CharacterSelectScreen = () => {
 
   return (
     <div className="relative w-full h-full overflow-y-auto flex flex-col bg-surface-body text-primary font-sans text-body">
-      <span className="px-5 pt-10 pb-6 bg-surface-well font-display text-title-xl">
-        Select your character:
-      </span>
+      {selectedCharacterId ? (
+        <AppHeader title="Zmień postać" onBack={() => navigate({ to: '/' })} />
+      ) : (
+        <span className="px-5 pt-10 pb-6 bg-surface-well font-display text-title-xl">
+          Select your character:
+        </span>
+      )}
       {characters.map((character) => (
         <CharacterItem
           key={character.id}
           character={character}
           onClick={() => onSelect(character.id)}
+          active={character.id === selectedCharacterId}
         />
       ))}
     </div>

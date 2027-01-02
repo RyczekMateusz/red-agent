@@ -13,19 +13,98 @@ datasource db {
 }
 
 model Character {
-  id   Int    @id @default(autoincrement())
-  name String @unique @db.VarChar(48)
-  role String
-  roleRank Int
-  hp Int
-  maxHp Int
-  humanity Int
-  maxHumanity Int
-  bodyArmor Int
+  id           Int         @id @default(autoincrement())
+  name         String      @unique @db.VarChar(48)
+  role         String
+  roleRank     Int
+  hp           Int
+  maxHp        Int
+  humanity     Int
+  maxHumanity  Int
+  bodyArmor    Int
   maxBodyArmor Int
-  headArmor Int
+  headArmor    Int
   maxHeadArmor Int
-  luck Int
-  maxLuck Int
-  money Int @default(0)
+  luck         Int
+  maxLuck      Int
+  money        Int         @default(0)
+  items        OwnedItem[]
+}
+
+enum ItemKind {
+  WEAPON
+  ARMOR
+  CYBERWARE
+  AMMO
+  GEAR
+}
+
+enum ItemQuality {
+  POOR
+  STANDARD
+  EXCELLENT
+}
+
+enum CyberwareSlot {
+  NEURAL
+  EYE
+  AUDIO
+  ARM
+  LEG
+  INTERNAL
+  EXTERNAL
+  FASHION
+  BORG
+}
+
+enum InstallSite {
+  MALL
+  CLINIC
+  HOSPITAL
+}
+
+model Item {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  kind        ItemKind
+  price       Int
+  effect      String?
+  description String?
+  source      String?
+  imagePath   String?
+
+  // weapons
+  damage       String?
+  rateOfFire   Int?
+  magazineSize Int?
+  hands        Int?
+  concealable  Boolean?
+  melee        Boolean?
+  quality      ItemQuality?
+  skill        String?
+
+  // armor
+  headArmor    Int?
+  bodyArmor    Int?
+  armorPenalty Int?
+
+  // cyberware
+  slot         CyberwareSlot?
+  installSite  InstallSite?
+  humanityLoss String?
+
+  owners OwnedItem[]
+}
+
+model OwnedItem {
+  id       Int     @id @default(autoincrement())
+  ammo     Int?
+  quantity Int     @default(1)
+  equipped Boolean @default(false)
+  note     String?
+
+  characterId Int
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  itemId      Int
+  item        Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
 }
