@@ -7,3 +7,8 @@ export const isSelfInstalled = (item: Item) =>
 
 export const waitsForInstall = ({ item, equipped }: OwnedItem) =>
   item.kind === 'CYBERWARE' && !equipped && !isSelfInstalled(item);
+
+export const canPlayerEquip = (item: Item) =>
+  item.kind === 'WEAPON' ||
+  item.kind === 'ARMOR' ||
+  (isSelfInstalled(item) && item.humanityLoss === '0');
