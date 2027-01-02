@@ -32,6 +32,14 @@ export const HealScreen = () => {
       }
       onBack={() => navigate({ to: '/character' })}
       pending={isPending}
+      hint={
+        hp === 0 && (
+          <>
+            <span className="text-body-lg-strong">Stabilizacja daje 1 HP</span>{' '}
+            i minutę bez przytomności
+          </>
+        )
+      }
     />
   );
 };
