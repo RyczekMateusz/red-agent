@@ -1,7 +1,8 @@
 import clsx from 'clsx';
 import type { CharacterDetails } from '../lib/api-schema';
-import { woundStateLabel } from '../lib/hp';
+import { woundStateLabel, zeroHpMovePenalty } from '../lib/hp';
 import { HpBar } from './HpBar';
+import { ZeroHpHelp } from './ZeroHpHelp';
 
 type HpSummaryProps = {
   character: CharacterDetails;
@@ -37,17 +38,17 @@ export const HpSummary = ({ character, size = 'md' }: HpSummaryProps) => {
                 {woundStateLabel[woundState]}
               </span>
               <span className="text-body-lg">{penalty}</span>
+              {hp === 0 && (
+                <span className="text-body-lg">{zeroHpMovePenalty}</span>
+              )}
             </>
-          )}
-          {woundState === 'mortal' && (
-            <span className="text-body-lg">
-              Test Przeżywalności na początku tury
-            </span>
           )}
         </div>
       </div>
 
       <HpBar max={maxHp} value={hp} />
+
+      {hp === 0 && <ZeroHpHelp />}
     </div>
   );
 };

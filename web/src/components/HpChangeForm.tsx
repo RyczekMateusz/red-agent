@@ -1,12 +1,12 @@
 import clsx from 'clsx';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { AppHeader } from './AppHeader';
 import { Button } from './Button';
 import { ArrowRightIcon } from './icons';
 import { NumberPad } from './NumberPad';
 import { HpBar } from './HpBar';
 import type { CharacterDetails } from '../lib/api-schema';
-import { woundStateLabel, type HpPreview } from '../lib/hp';
+import { woundStateLabel, zeroHpMovePenalty, type HpPreview } from '../lib/hp';
 
 type HpChangeFormProps = {
   character: CharacterDetails;
@@ -17,6 +17,7 @@ type HpChangeFormProps = {
   onSubmit: (amount: number) => void;
   onBack: () => void;
   pending: boolean;
+  hint?: ReactNode;
 };
 
 export const HpChangeForm = ({
@@ -28,6 +29,7 @@ export const HpChangeForm = ({
   onSubmit,
   onBack,
   pending,
+  hint,
 }: HpChangeFormProps) => {
   const [value, setValue] = useState('');
 
@@ -41,8 +43,8 @@ export const HpChangeForm = ({
   if (preview.actionPenalty !== 0) {
     penalty = `${preview.actionPenalty} do wszystkich akcji`;
   }
-  if (preview.woundState === 'mortal') {
-    penalty += ', Test Przeżywalności na początku tury';
+  if (preview.hp === 0) {
+    penalty += `, ${zeroHpMovePenalty}`;
   }
 
   return (
@@ -74,15 +76,19 @@ export const HpChangeForm = ({
           warning={preview.actionPenalty !== 0}
         />
         <p className="min-h-[2lh] text-body-lg">
-          {preview.woundState !== 'none' && (
+          {hint || (
             <>
-              <span className={clsx('text-body-lg-strong', woundClassName)}>
-                {woundStateLabel[preview.woundState]}
-              </span>
-              {': '}
+              {preview.woundState !== 'none' && (
+                <>
+                  <span className={clsx('text-body-lg-strong', woundClassName)}>
+                    {woundStateLabel[preview.woundState]}
+                  </span>
+                  {': '}
+                </>
+              )}
+              {penalty}
             </>
           )}
-          {penalty}
         </p>
       </div>
 

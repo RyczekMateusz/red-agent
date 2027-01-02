@@ -17,13 +17,18 @@ export const DamageScreen = () => {
 
   const { hp, maxHp } = characterData!;
 
+  const getSubmitLabel = (amount: number) => {
+    if (hp === 0) return 'Zapisz trafienie';
+    return amount ? `Odejmij ${amount} HP` : 'Odejmij HP';
+  };
+
   return (
     <HpChangeForm
       key={hp}
       character={characterData!}
       title="Obrażenia"
       inputLabel="Po odjęciu pancerza"
-      submitLabel={(amount) => (amount ? `Odejmij ${amount} HP` : 'Odejmij HP')}
+      submitLabel={getSubmitLabel}
       preview={(amount) => previewDamage({ hp, maxHp, amount })}
       onSubmit={(amount) =>
         mutate(amount, {
@@ -32,6 +37,16 @@ export const DamageScreen = () => {
       }
       onBack={() => navigate({ to: '/character' })}
       pending={isPending}
+      hint={
+        hp === 0 && (
+          <>
+            <span className="text-body-lg-strong text-warning">
+              Rana Krytyczna
+            </span>
+            , +1 do Testu Przeżywalności
+          </>
+        )
+      }
     />
   );
 };

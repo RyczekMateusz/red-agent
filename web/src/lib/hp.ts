@@ -20,6 +20,9 @@ export const woundStateLabel: Record<CharacterDetails['woundState'], string> = {
   mortal: 'Śmiertelnie ranny',
 };
 
+// The API returns only the action penalty. This one applies at 0 HP.
+export const zeroHpMovePenalty = '-6 do Ruchu (minimum 1)';
+
 // Same rules as in api/src/characters/hp.ts. Keep both files in sync.
 const getWoundState = (hp: number, maxHp: number): WoundStatus => {
   if (hp === 0) return { woundState: 'mortal', actionPenalty: -4 };
