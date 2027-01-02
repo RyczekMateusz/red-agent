@@ -35,13 +35,13 @@ export const HomeScreen = () => {
           <div className="flex flex-col">
             <span className="font-display text-title-xl">{name}</span>
             <span className="text-secondary font-sans text-body">
-              {role}, rank {roleRank}
+              {role}, poziom {roleRank}
             </span>
           </div>
 
           <div className="flex items-start gap-1">
             <span className="font-display text-title-xl shrink-0 whitespace-nowrap">
-              {money} eb
+              {money} ed
             </span>
             <Button
               variant="ghost"
@@ -61,7 +61,7 @@ export const HomeScreen = () => {
       <div className="flex-1 p-1 flex flex-col gap-1">
         <Tile
           title="Postać"
-          subtitle={`Pancerz: głowa ${headArmor}, tułów ${bodyArmor}`}
+          subtitle={`Pancerz: głowa ${headArmor}, ciało ${bodyArmor}`}
           Icon={CharacterIcon}
           to="/character"
           className="flex-1"

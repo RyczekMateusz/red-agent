@@ -6,7 +6,7 @@ import { ArrowRightIcon } from './icons';
 import { NumberPad } from './NumberPad';
 import { HpBar } from './HpBar';
 import type { CharacterDetails } from '../lib/api-schema';
-import type { HpPreview } from '../lib/hp';
+import { woundStateLabel, type HpPreview } from '../lib/hp';
 
 type HpChangeFormProps = {
   character: CharacterDetails;
@@ -34,7 +34,7 @@ export const HpChangeForm = ({
   const { hp, maxHp } = character;
   const amount = Number(value);
   const preview = getPreview(amount);
-  const wound = woundInfo[preview.woundState];
+  const woundClassName = woundClassNames[preview.woundState];
 
   let penalty = 'brak kar';
 
@@ -42,7 +42,7 @@ export const HpChangeForm = ({
     penalty = `${preview.actionPenalty} do wszystkich akcji`;
   }
   if (preview.woundState === 'mortal') {
-    penalty += ', co turę rzuć na śmierć';
+    penalty += ', Test Przeżywalności na początku tury';
   }
 
   return (
@@ -61,9 +61,7 @@ export const HpChangeForm = ({
           {value !== '' && (
             <>
               <ArrowRightIcon size={34} className="mb-6 text-secondary" />
-              <span
-                className={clsx('font-display text-hp-md', wound.className)}
-              >
+              <span className={clsx('font-display text-hp-md', woundClassName)}>
                 {preview.hp}
               </span>
             </>
@@ -76,10 +74,10 @@ export const HpChangeForm = ({
           warning={preview.actionPenalty !== 0}
         />
         <p className="min-h-[2lh] text-body-lg">
-          {wound.label && (
+          {preview.woundState !== 'none' && (
             <>
-              <span className={clsx('text-body-lg-strong', wound.className)}>
-                {wound.label}
+              <span className={clsx('text-body-lg-strong', woundClassName)}>
+                {woundStateLabel[preview.woundState]}
               </span>
               {': '}
             </>
@@ -117,9 +115,9 @@ export const HpChangeForm = ({
   );
 };
 
-const woundInfo = {
-  none: { label: '', className: '' },
-  light: { label: 'Lekkie rany', className: '' },
-  serious: { label: 'Ciężkie rany', className: 'text-warning' },
-  mortal: { label: 'Umierasz', className: 'text-accent' },
+const woundClassNames = {
+  none: '',
+  light: '',
+  serious: 'text-warning',
+  mortal: 'text-accent',
 };

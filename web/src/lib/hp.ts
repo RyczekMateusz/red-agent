@@ -13,6 +13,13 @@ export type HpPreview = WoundStatus & {
   lost: number;
 };
 
+export const woundStateLabel: Record<CharacterDetails['woundState'], string> = {
+  none: 'Bez obrażeń',
+  light: 'Lekko ranny',
+  serious: 'Poważnie ranny',
+  mortal: 'Śmiertelnie ranny',
+};
+
 // Same rules as in api/src/characters/hp.ts. Keep both files in sync.
 const getWoundState = (hp: number, maxHp: number): WoundStatus => {
   if (hp === 0) return { woundState: 'mortal', actionPenalty: -4 };

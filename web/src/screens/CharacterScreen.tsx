@@ -6,6 +6,7 @@ import { useSelectedCharacter } from '../hooks/useSelectedCharacter';
 import { HpSummary } from '../components/HpSummary';
 import { Counter } from '../components/Counter';
 import { Button } from '../components/Button';
+import { WarningIcon } from '../components/icons';
 
 export const CharacterScreen = () => {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ export const CharacterScreen = () => {
     },
     {
       counterName: 'bodyArmor',
-      label: 'Pancerz: tułów',
+      label: 'Pancerz: ciało',
       value: characterData?.bodyArmor || 0,
       maxValue: characterData?.maxBodyArmor || 0,
     },
@@ -43,6 +44,7 @@ export const CharacterScreen = () => {
       label: 'Człowieczeństwo',
       value: characterData?.humanity || 0,
       maxValue: characterData?.maxHumanity || 0,
+      minValue: -50,
     },
   ] as const;
 
@@ -57,6 +59,17 @@ export const CharacterScreen = () => {
         title={characterData!.name}
         onBack={() => navigate({ to: '/' })}
       />
+      {characterData!.humanity < 0 && (
+        <div
+          role="alert"
+          className="min-h-14 px-4 py-2 flex shrink-0 items-center gap-3 bg-warning text-on-paper"
+        >
+          <WarningIcon className="shrink-0" />
+          <p className="flex-1 min-w-0 font-sans text-body">
+            Człowieczeństwo spadło poniżej 0. Postać przejmuje MG.
+          </p>
+        </div>
+      )}
       <div className="p-4 bg-surface-well">
         <HpSummary character={characterData!} size="md" />
       </div>

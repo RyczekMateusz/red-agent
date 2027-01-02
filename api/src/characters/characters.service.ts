@@ -15,6 +15,12 @@ const MAX_FIELD = {
   luck: 'maxLuck',
   humanity: 'maxHumanity',
 } as const;
+const MIN_VALUE = {
+  headArmor: 0,
+  bodyArmor: 0,
+  luck: 0,
+  humanity: -50,
+} as const;
 
 @Injectable()
 export class CharactersService {
@@ -76,7 +82,10 @@ export class CharactersService {
   ) {
     const max = this.prisma.character.fields[MAX_FIELD[counter]];
     const { count } = await this.prisma.character.updateMany({
-      where: { id, [counter]: delta === 1 ? { lt: max } : { gt: 0 } },
+      where: {
+        id,
+        [counter]: delta === 1 ? { lt: max } : { gt: MIN_VALUE[counter] },
+      },
       data: { [counter]: { increment: delta } },
     });
     const character = await this.findOne(id);
