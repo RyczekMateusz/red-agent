@@ -42,7 +42,7 @@ export const DevPage = () => {
 
       <Tile
         title="Plecak"
-        subtitle="Pancerz: głowa 7, tułów 11"
+        subtitle="Pancerz: głowa 7, ciało 11"
         Icon={CharacterIcon}
         to="/dev"
       />
@@ -75,13 +75,13 @@ export const DevPage = () => {
       /> */}
       {/* <section className="flex flex-col gap-3">
         <h2 className="font-sans text-label">AppHeader</h2>
-        <AppHeader title="Plecak" onBack={() => {}} rightText="640 eb" />
+        <AppHeader title="Plecak" onBack={() => {}} rightText="640 ed" />
         <AppHeader title="Postać" onBack={() => {}} />
         <AppHeader title="Wybierz postać" />
         <AppHeader
           title="Bardzo długi tytuł, który nie mieści się na telefonie"
           onBack={() => {}}
-          rightText="640 eb"
+          rightText="640 ed"
         />
       </section>
 

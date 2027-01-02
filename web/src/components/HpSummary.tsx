@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import type { CharacterDetails } from '../lib/api-schema';
+import { woundStateLabel } from '../lib/hp';
 import { HpBar } from './HpBar';
 
 type HpSummaryProps = {
@@ -11,25 +12,9 @@ export const HpSummary = ({ character, size = 'md' }: HpSummaryProps) => {
   const { hp, maxHp, woundState, actionPenalty } = character;
 
   let penalty = 'Brak kar';
-  let woundDesc = '';
 
   if (actionPenalty !== 0) {
-    penalty = `${actionPenalty} to all actions`;
-  }
-
-  switch (woundState) {
-    case 'light':
-      woundDesc = 'Lekkie rany';
-      break;
-    case 'mortal':
-      woundDesc = 'Umierasz - rzuć na śmierć co turę';
-      break;
-    case 'serious':
-      woundDesc = 'Ciężkie rany';
-      break;
-    default:
-      woundDesc = '';
-      break;
+    penalty = `${actionPenalty} do wszystkich akcji`;
   }
 
   return (
@@ -46,10 +31,19 @@ export const HpSummary = ({ character, size = 'md' }: HpSummaryProps) => {
         </span>
         <div className="flex flex-col">
           <span className="text-secondary text-body-lg">HP z {maxHp}</span>
-          {!!woundDesc && (
-            <span className="text-body-lg-strong">{woundDesc}</span>
+          {woundState !== 'none' && (
+            <>
+              <span className="text-body-lg-strong">
+                {woundStateLabel[woundState]}
+              </span>
+              <span className="text-body-lg">{penalty}</span>
+            </>
           )}
-          {!!woundDesc && <span className="text-body-lg">{penalty}</span>}
+          {woundState === 'mortal' && (
+            <span className="text-body-lg">
+              Test Przeżywalności na początku tury
+            </span>
+          )}
         </div>
       </div>
 

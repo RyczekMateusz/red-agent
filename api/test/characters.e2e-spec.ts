@@ -189,7 +189,7 @@ describe('Characters', () => {
     const changeCounter = (counter: string, delta: number, id = mateId) =>
       post(`/${id}/counters/${counter}`, { delta });
 
-    describe.each(['headArmor', 'bodyArmor', 'luck', 'humanity'] as const)(
+    describe.each(['headArmor', 'bodyArmor', 'luck'] as const)(
       '%s',
       (counter) => {
         const max = stats[counter];
@@ -214,6 +214,15 @@ describe('Characters', () => {
         );
       },
     );
+
+    it('lets humanity drop below 0, but not above the maximum', async () => {
+      await setMate({ humanity: 0 });
+      const { body } = await changeCounter('humanity', -1).expect(200);
+      expect(body).toMatchObject({ humanity: -1 });
+
+      await setMate({ humanity: stats.humanity });
+      await changeCounter('humanity', 1).expect(409);
+    });
 
     test.for([
       { counter: 'money', delta: 1, invalid: 'counter' },
