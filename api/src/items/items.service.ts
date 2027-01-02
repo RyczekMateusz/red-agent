@@ -4,7 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { type AmmoChange } from './items.schemas.js';
+import {
+  type UpdateOwnedItem,
+  type AmmoChange,
+  type QuantityChange,
+} from './items.schemas.js';
+import { canPlayerEquip } from './equip-rules.js';
 
 @Injectable()
 export class ItemsService {
@@ -85,5 +90,43 @@ export class ItemsService {
     });
 
     return this.findOne(characterId, ownedItemId);
+  }
+
+  async update(
+    characterId: number,
+    ownedItemId: number,
+    data: UpdateOwnedItem,
+  ) {
+    const { item } = await this.findOne(characterId, ownedItemId);
+    if (data.equipped !== undefined && !canPlayerEquip(item)) {
+      throw new ConflictException('This item cannot be equipped by a player');
+    }
+
+    return this.prisma.ownedItem.update({
+      where: { id: ownedItemId, characterId },
+      data: { ...data, note: data.note === '' ? null : data.note },
+      include: { item: true },
+    });
+  }
+
+  async changeQuantity(
+    characterId: number,
+    ownedItemId: number,
+    delta: QuantityChange['delta'],
+  ) {
+    const { count } = await this.prisma.ownedItem.updateMany({
+      where: {
+        id: ownedItemId,
+        characterId,
+        quantity: { gt: 0 },
+        item: { kind: { in: ['AMMO', 'GEAR'] } },
+      },
+      data: { quantity: { increment: delta } },
+    });
+    const ownedItem = await this.findOne(characterId, ownedItemId);
+    if (count === 0) {
+      throw new ConflictException('Quantity of this item cannot be changed');
+    }
+    return ownedItem;
   }
 }
