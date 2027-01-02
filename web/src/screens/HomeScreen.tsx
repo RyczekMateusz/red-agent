@@ -21,6 +21,9 @@ export const HomeScreen = () => {
   const { data: characterData, isLoading } = useQuery({
     ...characterQuery.getById(selectedCharacterId!),
   });
+  const { data: ownedItems } = useQuery({
+    ...characterQuery.getById(selectedCharacterId!)._ctx.items,
+  });
 
   if (isLoading) {
     return <StateMessage title="Loading..." kind="loading" />;
@@ -80,7 +83,7 @@ export const HomeScreen = () => {
 
           <Tile
             title="Plecak"
-            subtitle="Przedmioty: 4"
+            subtitle={ownedItems && `Przedmioty: ${ownedItems.length}`}
             Icon={BagIcon}
             to="/backpack"
             layout="column"

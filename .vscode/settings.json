@@ -10,5 +10,14 @@
   "prettier.requireConfig": true,
   "oxc.typeAware": true,
   "files.readonlyInclude": { "**/routeTree.gen.ts": true },
-  "search.exclude": { "**/routeTree.gen.ts": true }
+  "search.exclude": {
+    "**/routeTree.gen.ts": true
+  },
+  "cSpell.words": [
+    "Borgizacja",
+    "Cybereye",
+    "Cybermoda",
+    "Cybersynapsy",
+    "Fashionware"
+  ]
 }

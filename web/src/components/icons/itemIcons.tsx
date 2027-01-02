@@ -78,3 +78,15 @@ export const FlashlightIcon = (props: IconProps) => (
     <path d="M12 22H66L78 16H96V44H78L66 38H12ZM84 22V38H90V22Z" />
   </ItemIcon>
 );
+
+export const KnifeIcon = (props: IconProps) => (
+  <ItemIcon {...props}>
+    <path d="M6 30L62 18H70V40H30ZM74 14H80V46H74ZM84 22H114V38H84Z" />
+  </ItemIcon>
+);
+
+export const BulletsIcon = (props: IconProps) => (
+  <ItemIcon {...props}>
+    <path d="M27 54V28C27 18 31 10 37 5C43 10 47 18 47 28V54ZM51 54V28C51 18 55 10 61 5C67 10 71 18 71 28V54ZM75 54V28C75 18 79 10 85 5C91 10 95 18 95 28V54Z" />
+  </ItemIcon>
+);

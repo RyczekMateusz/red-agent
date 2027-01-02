@@ -1,5 +1,9 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
-import type { CharacterDetails, CharacterSummary } from '../lib/api-schema';
+import type {
+  CharacterDetails,
+  CharacterSummary,
+  OwnedItem,
+} from '../lib/api-schema';
 import { apiGet, apiSend } from '../lib/api';
 import { queryClient } from '../lib/queryClient';
 
@@ -11,6 +15,12 @@ export const characterQuery = createQueryKeys('character', {
   getById: (id: number) => ({
     queryKey: [id],
     queryFn: () => apiGet<CharacterDetails>(`/api/characters/${id}`),
+    contextQueries: {
+      items: {
+        queryKey: null,
+        queryFn: () => apiGet<OwnedItem[]>(`/api/characters/${id}/items`),
+      },
+    },
   }),
 });
 
