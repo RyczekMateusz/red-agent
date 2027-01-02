@@ -1,4 +1,12 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ItemsService } from './items.service.js';
 import {
   type CharacterParams,
@@ -10,6 +18,10 @@ import {
   ownedItemParamsSchema,
   ownedItemSchema,
   type OwnedItemParams,
+  updateOwnedItemSchema,
+  type UpdateOwnedItem,
+  quantityChangeSchema,
+  type QuantityChange,
 } from './items.schemas.js';
 import { JsonResponse } from '../json-response.js';
 import z from 'zod';
@@ -49,5 +61,28 @@ export class ItemsController {
   @HttpCode(200)
   reload(@Param({ schema: ownedItemParamsSchema }) params: OwnedItemParams) {
     return this.itemsService.reload(params.id, params.ownedItemId);
+  }
+
+  @Patch(':ownedItemId')
+  @JsonResponse(ownedItemSchema)
+  update(
+    @Param({ schema: ownedItemParamsSchema }) params: OwnedItemParams,
+    @Body({ schema: updateOwnedItemSchema }) body: UpdateOwnedItem,
+  ) {
+    return this.itemsService.update(params.id, params.ownedItemId, body);
+  }
+
+  @Post(':ownedItemId/quantity')
+  @JsonResponse(ownedItemSchema)
+  @HttpCode(200)
+  changeQuantity(
+    @Param({ schema: ownedItemParamsSchema }) params: OwnedItemParams,
+    @Body({ schema: quantityChangeSchema }) body: QuantityChange,
+  ) {
+    return this.itemsService.changeQuantity(
+      params.id,
+      params.ownedItemId,
+      body.delta,
+    );
   }
 }

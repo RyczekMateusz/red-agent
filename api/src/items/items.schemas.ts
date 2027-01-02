@@ -55,5 +55,18 @@ export const ammoChangeSchema = z
   })
   .meta({ id: 'AmmoChange' });
 
+export const updateOwnedItemSchema = z
+  .object({
+    equipped: z.boolean().optional(),
+    note: z.string().trim().max(200).nullable().optional(),
+  })
+  .meta({ id: 'UpdateOwnedItem' });
+
+export const quantityChangeSchema = z
+  .object({ delta: z.literal([-1, 1]) })
+  .meta({ id: 'QuantityChange' });
+
 export type OwnedItemParams = z.infer<typeof ownedItemParamsSchema>;
 export type AmmoChange = z.infer<typeof ammoChangeSchema>;
+export type UpdateOwnedItem = z.infer<typeof updateOwnedItemSchema>;
+export type QuantityChange = z.infer<typeof quantityChangeSchema>;
