@@ -30,6 +30,12 @@ type UpdateCounterVariables = {
   delta: 1 | -1;
 };
 
+type ChangeAmmoVar = {
+  characterId: number;
+  ownedItemId: number;
+  action: 1 | -1 | -10 | 'reload';
+};
+
 export const characterMutations = {
   updateCounter: {
     mutationKey: ['updateCounter'],
@@ -46,6 +52,26 @@ export const characterMutations = {
     ) =>
       queryClient.invalidateQueries({
         queryKey: characterQuery.getById(id).queryKey,
+      }),
+  },
+
+  changeAmmo: {
+    mutationKey: ['changeAmmo'],
+    mutationFn: ({ characterId, ownedItemId, action }: ChangeAmmoVar) =>
+      apiSend<OwnedItem>(
+        'POST',
+        action === 'reload'
+          ? `/api/characters/${characterId}/items/${ownedItemId}/reload`
+          : `/api/characters/${characterId}/items/${ownedItemId}/ammo`,
+        action !== 'reload' ? { delta: action } : undefined,
+      ),
+    onSettled: (
+      _data: unknown,
+      _error: unknown,
+      { characterId }: ChangeAmmoVar,
+    ) =>
+      queryClient.invalidateQueries({
+        queryKey: characterQuery.getById(characterId)._ctx.items.queryKey,
       }),
   },
 };

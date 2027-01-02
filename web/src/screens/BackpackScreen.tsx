@@ -1,11 +1,12 @@
-import { useNavigate } from '@tanstack/react-router';
+import { Outlet, useNavigate } from '@tanstack/react-router';
 import { AppHeader } from '../components/AppHeader';
-import { useQuery } from '@tanstack/react-query';
-import { characterQuery } from '../queries/characters';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { characterMutations, characterQuery } from '../queries/characters';
 import { useSelectedCharacter } from '../hooks/useSelectedCharacter';
 import { groupItems } from '../lib/groupItems';
 import { BackpackItem } from '../components/BackpackItem';
 import { StateMessage } from '../components/StateMessage';
+import { Notice } from '../components/Notice';
 
 export const BackpackScreen = () => {
   const navigate = useNavigate();
@@ -22,6 +23,14 @@ export const BackpackScreen = () => {
   } = useQuery({
     ...characterQuery.getById(selectedCharacterId!)._ctx.items,
   });
+  const {
+    mutate,
+    isPending,
+    isError: isShootError,
+    variables,
+  } = useMutation({
+    ...characterMutations.changeAmmo,
+  });
 
   return (
     <div className="h-full flex flex-col">
@@ -30,6 +39,9 @@ export const BackpackScreen = () => {
         onBack={() => navigate({ to: '/' })}
         rightText={`${characterData?.money} ed`}
       />
+      {isShootError && (
+        <Notice className="shrink-0">Nie zapisano. Spróbuj jeszcze raz.</Notice>
+      )}
       {isLoading && <StateMessage kind="loading" title="Wczytywanie..." />}
       {isError && (
         <StateMessage
@@ -53,12 +65,24 @@ export const BackpackScreen = () => {
                 {title}
               </h2>
               {ownedItems.map((ownedItem) => (
-                <BackpackItem ownedItem={ownedItem} key={ownedItem.id} />
+                <BackpackItem
+                  ownedItem={ownedItem}
+                  key={ownedItem.id}
+                  onShoot={() =>
+                    mutate({
+                      characterId: selectedCharacterId!,
+                      ownedItemId: ownedItem.id,
+                      action: -1,
+                    })
+                  }
+                  pending={isPending && variables.ownedItemId === ownedItem.id}
+                />
               ))}
             </section>
           ))}
         </div>
       )}
+      <Outlet />
     </div>
   );
 };

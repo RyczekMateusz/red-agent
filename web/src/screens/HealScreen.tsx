@@ -13,7 +13,10 @@ export const HealScreen = () => {
     ...characterQuery.getById(selectedCharacterId!),
     enabled: false,
   });
-  const { mutate, isPending } = useDamageOrHeal(selectedCharacterId!, 'heal');
+  const { mutate, isPending, isError } = useDamageOrHeal(
+    selectedCharacterId!,
+    'heal',
+  );
 
   const { hp, maxHp } = characterData!;
 
@@ -32,6 +35,7 @@ export const HealScreen = () => {
       }
       onBack={() => navigate({ to: '/character' })}
       pending={isPending}
+      isError={isError}
       hint={
         hp === 0 && (
           <>

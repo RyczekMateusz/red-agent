@@ -6,7 +6,7 @@ import { useSelectedCharacter } from '../hooks/useSelectedCharacter';
 import { HpSummary } from '../components/HpSummary';
 import { Counter } from '../components/Counter';
 import { Button } from '../components/Button';
-import { WarningIcon } from '../components/icons';
+import { Notice } from '../components/Notice';
 
 export const CharacterScreen = () => {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ export const CharacterScreen = () => {
     enabled: false,
   });
 
-  const { mutate, isPending } = useMutation({
+  const { mutate, isPending, isError, variables } = useMutation({
     ...characterMutations.updateCounter,
   });
 
@@ -53,22 +53,29 @@ export const CharacterScreen = () => {
     delta: 1 | -1,
   ) => mutate({ counter, id: characterData!.id, delta });
 
+  const failedCounter =
+    isError &&
+    counters.find(({ counterName }) => counterName === variables.counter);
+
   return (
     <div className="flex flex-col h-full">
       <AppHeader
         title={characterData!.name}
         onBack={() => navigate({ to: '/' })}
       />
-      {characterData!.humanity < 0 && (
-        <div
-          role="alert"
-          className="min-h-14 px-4 py-2 flex shrink-0 items-center gap-3 bg-warning text-on-paper"
+      {failedCounter && (
+        <Notice
+          className="shrink-0"
+          action="Ponów"
+          onAction={() => mutate(variables)}
         >
-          <WarningIcon className="shrink-0" />
-          <p className="flex-1 min-w-0 font-sans text-body">
-            Człowieczeństwo spadło poniżej 0. Postać przejmuje MG.
-          </p>
-        </div>
+          {failedCounter.label}: zmiana się nie zapisała.
+        </Notice>
+      )}
+      {characterData!.humanity < 0 && (
+        <Notice className="shrink-0">
+          Człowieczeństwo spadło poniżej 0. Postać przejmuje MG.
+        </Notice>
       )}
       <div className="p-4 bg-surface-well">
         <HpSummary character={characterData!} size="md" />

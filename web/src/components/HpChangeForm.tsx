@@ -4,6 +4,7 @@ import { AppHeader } from './AppHeader';
 import { Button } from './Button';
 import { ArrowRightIcon } from './icons';
 import { NumberPad } from './NumberPad';
+import { Notice } from './Notice';
 import { HpBar } from './HpBar';
 import type { CharacterDetails } from '../lib/api-schema';
 import { woundStateLabel, zeroHpMovePenalty, type HpPreview } from '../lib/hp';
@@ -17,6 +18,7 @@ type HpChangeFormProps = {
   onSubmit: (amount: number) => void;
   onBack: () => void;
   pending: boolean;
+  isError: boolean;
   hint?: ReactNode;
 };
 
@@ -29,6 +31,7 @@ export const HpChangeForm = ({
   onSubmit,
   onBack,
   pending,
+  isError,
   hint,
 }: HpChangeFormProps) => {
   const [value, setValue] = useState('');
@@ -105,6 +108,12 @@ export const HpChangeForm = ({
       </div>
 
       <NumberPad value={value} onChange={setValue} />
+
+      {isError && (
+        <Notice className="mx-1 mt-1">
+          Nie zapisano. HP się nie zmieniło, spróbuj jeszcze raz.
+        </Notice>
+      )}
 
       <div className="px-1 pt-3 pb-4">
         <Button

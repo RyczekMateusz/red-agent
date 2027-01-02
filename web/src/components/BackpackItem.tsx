@@ -5,6 +5,7 @@ import { waitsForInstall } from '../lib/cyberware';
 import { getItemIcon } from '../lib/itemIcon';
 import { getItemStats } from '../lib/itemStats';
 import { Button } from './Button';
+import { Link } from '@tanstack/react-router';
 
 type BackpackItemProps = {
   ownedItem: OwnedItem;
@@ -23,11 +24,13 @@ export const BackpackItem = ({
 
   return (
     <div className="shrink-0 flex gap-1">
-      <div
+      <Link
+        to={`/backpack/$ownedItemId`}
+        params={{ ownedItemId: ownedItem.id }}
         className={clsx(
           'flex-1 min-w-0 p-2 pr-4 flex items-center gap-3 border-t-2 border-edge-key border-l-4 transition duration-75 text-left',
           variantClass[getVariant(ownedItem)],
-          'enabled:hover:bg-surface-key-hover enabled:active:bg-surface-key-press enabled:active:translate-y-0.5',
+          'hover:bg-surface-key-hover active:bg-surface-key-press active:translate-y-0.5',
           'focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current',
         )}
       >
@@ -50,9 +53,9 @@ export const BackpackItem = ({
             <span className="font-display text-title-md">×{quantity}</span>
           )
         )}
-      </div>
+      </Link>
 
-      {onShoot && (
+      {onShoot && ownedItem.equipped && item.magazineSize !== null && (
         <Button
           variant="secondary"
           size="key"
