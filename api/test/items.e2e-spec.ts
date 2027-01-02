@@ -194,4 +194,143 @@ describe('Items', () => {
       expect(body.message).toEqual([expect.stringContaining('ownedItemId:')]);
     });
   });
+
+  describe('ammo', () => {
+    const MAGAZINE = 25;
+    let rifleId: number;
+    let spareRifleId: number;
+    let iskraRifleId: number;
+
+    const post = (ownedItemId: number, action: string, body?: object) =>
+      request(app.getHttpServer())
+        .post(`/api/characters/${mateId}/items/${ownedItemId}/${action}`)
+        .send(body);
+
+    const changeAmmo = (ownedItemId: number, delta: number) =>
+      post(ownedItemId, 'ammo', { delta });
+
+    const reload = (ownedItemId: number) => post(ownedItemId, 'reload');
+
+    const setAmmo = (ammo: number) =>
+      prisma.ownedItem.update({ where: { id: rifleId }, data: { ammo } });
+
+    const findAmmo = async (id: number) =>
+      (await prisma.ownedItem.findUniqueOrThrow({ where: { id } })).ammo;
+
+    beforeEach(async () => {
+      const { id: itemId } = await prisma.item.create({
+        data: {
+          name: 'Test rifle',
+          kind: 'WEAPON',
+          price: 500,
+          magazineSize: MAGAZINE,
+        },
+      });
+      const giveRifle = (characterId: number) =>
+        prisma.ownedItem.create({ data: { characterId, itemId, ammo: 6 } });
+
+      rifleId = (await giveRifle(mateId)).id;
+      spareRifleId = (await giveRifle(mateId)).id;
+      iskraRifleId = (await giveRifle(iskraId)).id;
+    });
+
+    describe('POST /characters/:id/items/:ownedItemId/ammo', () => {
+      test.for([
+        { ammo: 6, delta: -1, left: 5 },
+        { ammo: 25, delta: -10, left: 15 },
+        { ammo: 10, delta: -10, left: 0 },
+        { ammo: 24, delta: 1, left: 25 },
+      ])(
+        'changes ammo from $ammo to $left for delta $delta',
+        async ({ ammo, delta, left }) => {
+          await setAmmo(ammo);
+
+          const changed = await changeAmmo(rifleId, delta).expect(200);
+          const saved = await getItem(mateId, rifleId).expect(200);
+
+          expect(changed.body).toMatchObject({ id: rifleId, ammo: left });
+          expect(saved.body).toEqual(changed.body);
+        },
+      );
+
+      test.for([
+        { ammo: 0, delta: -1, reason: 'the magazine is empty' },
+        { ammo: 9, delta: -10, reason: 'a burst needs more ammo' },
+        { ammo: MAGAZINE, delta: 1, reason: 'the magazine is full' },
+      ])(
+        'returns 409 and keeps $ammo rounds when $reason',
+        async ({ ammo, delta }) => {
+          await setAmmo(ammo);
+
+          await changeAmmo(rifleId, delta).expect(409);
+
+          expect(await findAmmo(rifleId)).toBe(ammo);
+        },
+      );
+
+      test.for([{ delta: 0 }, { delta: -5 }, { delta: '-1' }, {}])(
+        'returns 400 and keeps ammo for body %j',
+        async (invalidBody) => {
+          const { body } = await post(rifleId, 'ammo', invalidBody).expect(400);
+
+          expect(body.message).toEqual([expect.stringContaining('delta:')]);
+          expect(await findAmmo(rifleId)).toBe(6);
+        },
+      );
+
+      it('accepts only one of two simultaneous shots with one round', async () => {
+        await setAmmo(1);
+        // Opens several database connections. With only one, the shots would
+        // wait for each other and the test would pass even with the race.
+        await Promise.all(Array.from({ length: 5 }, () => getItems(mateId)));
+
+        const responses = await Promise.all([
+          changeAmmo(rifleId, -1),
+          changeAmmo(rifleId, -1),
+        ]);
+
+        const statuses = responses.map(({ status }) => status);
+        expect(statuses).toEqual(expect.arrayContaining([200, 409]));
+        expect(await findAmmo(rifleId)).toBe(0);
+      });
+    });
+
+    describe('POST /characters/:id/items/:ownedItemId/reload', () => {
+      test.for([0, 6, MAGAZINE])(
+        'fills the magazine from %i rounds',
+        async (ammo) => {
+          await setAmmo(ammo);
+
+          const reloaded = await reload(rifleId).expect(200);
+          const saved = await getItem(mateId, rifleId).expect(200);
+
+          expect(reloaded.body).toMatchObject({ id: rifleId, ammo: MAGAZINE });
+          expect(saved.body).toEqual(reloaded.body);
+        },
+      );
+    });
+
+    describe.each([
+      { action: 'ammo', send: (id: number) => changeAmmo(id, -1) },
+      { action: 'reload', send: reload },
+    ])('$action', ({ send }) => {
+      it('does not change another copy of the same weapon', async () => {
+        await send(rifleId).expect(200);
+
+        expect(await findAmmo(spareRifleId)).toBe(6);
+      });
+
+      it('returns 404 and keeps ammo for a weapon of another character', async () => {
+        await send(iskraRifleId).expect(404);
+
+        expect(await findAmmo(iskraRifleId)).toBe(6);
+      });
+
+      it('returns 409 for an item without a magazine', async () => {
+        await send(mateKnifeId).expect(409);
+
+        expect(await findAmmo(mateKnifeId)).toBeNull();
+      });
+    });
+  });
 });

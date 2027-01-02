@@ -1,5 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { type AmmoChange } from './items.schemas.js';
 
 @Injectable()
 export class ItemsService {
@@ -37,5 +42,48 @@ export class ItemsService {
     }
 
     return ownedItem;
+  }
+
+  async changeAmmo(
+    characterId: number,
+    ownedItemId: number,
+    delta: AmmoChange['delta'],
+  ) {
+    const ownedItem = await this.findOne(characterId, ownedItemId);
+    const { magazineSize } = ownedItem.item;
+    if (magazineSize === null) {
+      throw new ConflictException('Item does not have ammo');
+    }
+    const { count } = await this.prisma.ownedItem.updateMany({
+      where: {
+        id: ownedItemId,
+        characterId,
+        ammo: delta === 1 ? { lt: magazineSize } : { gte: -delta },
+      },
+      data: { ammo: { increment: delta } },
+    });
+    if (count === 0) {
+      throw new ConflictException(
+        delta === 1 ? 'Magazine is full' : 'Not enough ammo',
+      );
+    }
+    return this.findOne(characterId, ownedItemId);
+  }
+
+  async reload(characterId: number, ownedItemId: number) {
+    const ownedItem = await this.findOne(characterId, ownedItemId);
+    const { magazineSize } = ownedItem.item;
+    if (magazineSize === null) {
+      throw new ConflictException('Item does not have ammo');
+    }
+    await this.prisma.ownedItem.update({
+      where: {
+        id: ownedItemId,
+        characterId,
+      },
+      data: { ammo: { set: magazineSize } },
+    });
+
+    return this.findOne(characterId, ownedItemId);
   }
 }

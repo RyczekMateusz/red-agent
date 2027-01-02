@@ -49,4 +49,11 @@ export const ownedItemParamsSchema = z.object({
   ownedItemId: z.coerce.number().pipe(z.int32().positive()),
 });
 
+export const ammoChangeSchema = z
+  .object({
+    delta: z.literal([-1, -10, 1]),
+  })
+  .meta({ id: 'AmmoChange' });
+
 export type OwnedItemParams = z.infer<typeof ownedItemParamsSchema>;
+export type AmmoChange = z.infer<typeof ammoChangeSchema>;

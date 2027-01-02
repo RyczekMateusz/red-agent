@@ -1,10 +1,12 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { ItemsService } from './items.service.js';
 import {
   type CharacterParams,
   characterParamsSchema,
 } from '../characters/characters.schemas.js';
 import {
+  type AmmoChange,
+  ammoChangeSchema,
   ownedItemParamsSchema,
   ownedItemSchema,
   type OwnedItemParams,
@@ -26,5 +28,26 @@ export class ItemsController {
   @JsonResponse(ownedItemSchema)
   findOne(@Param({ schema: ownedItemParamsSchema }) params: OwnedItemParams) {
     return this.itemsService.findOne(params.id, params.ownedItemId);
+  }
+
+  @Post(':ownedItemId/ammo')
+  @JsonResponse(ownedItemSchema)
+  @HttpCode(200)
+  fireAmmo(
+    @Param({ schema: ownedItemParamsSchema }) params: OwnedItemParams,
+    @Body({ schema: ammoChangeSchema }) body: AmmoChange,
+  ) {
+    return this.itemsService.changeAmmo(
+      params.id,
+      params.ownedItemId,
+      body.delta,
+    );
+  }
+
+  @Post(':ownedItemId/reload')
+  @JsonResponse(ownedItemSchema)
+  @HttpCode(200)
+  reload(@Param({ schema: ownedItemParamsSchema }) params: OwnedItemParams) {
+    return this.itemsService.reload(params.id, params.ownedItemId);
   }
 }
